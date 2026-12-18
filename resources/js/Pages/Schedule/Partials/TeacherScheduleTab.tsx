@@ -1,0 +1,383 @@
+import PrimaryButton from '@/Components/PrimaryButton';
+import { Employee, TeacherWorkloadItem, TeachingScheduleItem } from '@/types';
+import React, { useState } from 'react';
+
+interface Props {
+    teachers: Employee[];
+    selectedTeacherId: number | '';
+    selectedDay: string;
+    daysOfWeek: readonly string[];
+    schedulesByDay: Record<string, TeachingScheduleItem[]>;
+    currentTeacher: Employee | null;
+    currentTeacherWorkload: TeacherWorkloadItem | null;
+    onSelectTeacher: (id: number | '') => void;
+    onSelectDay: (day: string) => void;
+    onOpenAddModal: (classId?: number, day?: string) => void;
+    onOpenEditModal: (schedule: TeachingScheduleItem) => void;
+    onOpenDeleteModal: (schedule: TeachingScheduleItem) => void;
+    onOpenSubjectsModal: (teacher: Employee) => void;
+    onOpenWeeklyTopicModal?: (schedule: TeachingScheduleItem) => void;
+    currentWeekStart?: string;
+}
+
+export default function TeacherScheduleTab({
+    teachers,
+    selectedTeacherId,
+    selectedDay,
+    daysOfWeek,
+    schedulesByDay,
+    currentTeacher,
+    currentTeacherWorkload,
+    onSelectTeacher,
+    onSelectDay,
+    onOpenAddModal,
+    onOpenEditModal,
+    onOpenDeleteModal,
+    onOpenSubjectsModal,
+    onOpenWeeklyTopicModal,
+    currentWeekStart,
+}: Props) {
+    const [viewMode, setViewMode] = useState<'cards' | 'matrix'>('cards');
+
+    const totalHours = currentTeacherWorkload?.total_jp || 0;
+    const isTargetFulfilled = totalHours >= 24;
+    const progressPct = Math.min(100, Math.round((totalHours / 24) * 100));
+
+    return (
+        <div className="space-y-5">
+            {/* Toolbar */}
+            <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                        Pilih Guru:
+                    </label>
+                    <select
+                        value={selectedTeacherId}
+                        onChange={(e) => {
+                            const newId = e.target.value ? Number(e.target.value) : '';
+                            onSelectTeacher(newId);
+                        }}
+                        className="text-xs rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-bold py-1.5"
+                    >
+                        {teachers.map((t) => (
+                            <option key={t.id} value={t.id}>
+                                {t.name} {t.nip ? `(${t.nip})` : ''}
+                            </option>
+                        ))}
+                    </select>
+
+                    <span className="text-slate-300">|</span>
+
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                        Hari:
+                    </label>
+                    <select
+                        value={selectedDay}
+                        onChange={(e) => onSelectDay(e.target.value)}
+                        className="text-xs rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 py-1.5 font-medium"
+                    >
+                        <option value="semua">Semua Hari (Senin - Sabtu)</option>
+                        {daysOfWeek.map((day) => (
+                            <option key={day} value={day}>
+                                {day}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    {/* View Mode Toggle */}
+                    <div className="flex items-center rounded-xl bg-slate-100 p-1 text-xs">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('cards')}
+                            className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                                viewMode === 'cards'
+                                    ? 'bg-white text-indigo-700 shadow-2xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            Kartu Harian
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode('matrix')}
+                            className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                                viewMode === 'matrix'
+                                    ? 'bg-white text-indigo-700 shadow-2xs'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            Matriks Mingguan
+                        </button>
+                    </div>
+
+                    {currentTeacher && (
+                        <button
+                            type="button"
+                            onClick={() => onOpenSubjectsModal(currentTeacher)}
+                            className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 transition"
+                        >
+                            ⚙️ Mapel Binaan
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* Teacher Workload Card */}
+            {currentTeacher && (
+                <div className="bg-gradient-to-r from-indigo-50/70 via-white to-emerald-50/40 p-5 rounded-2xl border border-indigo-100/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+                    <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-base shadow-xs">
+                            {currentTeacher.name.charAt(0)}
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <h2 className="text-lg font-bold text-slate-900">{currentTeacher.name}</h2>
+                                {currentTeacher.nip && (
+                                    <span className="font-mono text-[11px] text-slate-500">
+                                        NIP: {currentTeacher.nip}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                                {currentTeacher.homeroom_class && (
+                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">
+                                        Wali Kelas: {currentTeacher.homeroom_class.name}
+                                    </span>
+                                )}
+                                {currentTeacher.subjects && currentTeacher.subjects.length > 0 && (
+                                    <span className="text-xs text-slate-500">
+                                        Mapel: {currentTeacher.subjects.map((s) => s.name).join(', ')}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* 24 JP Progress Meter */}
+                    <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs min-w-[220px]">
+                        <div className="flex items-center justify-between text-xs mb-1.5">
+                            <span className="font-bold text-slate-700">Target 24 JP Sertifikasi:</span>
+                            <span
+                                className={`font-extrabold px-2 py-0.5 rounded-full text-[10px] uppercase ${
+                                    isTargetFulfilled
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-amber-100 text-amber-800'
+                                }`}
+                            >
+                                {isTargetFulfilled ? '✓ Terpenuhi' : `${24 - totalHours} JP Lagi`}
+                            </span>
+                        </div>
+                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                            <div
+                                className={`h-full transition-all duration-500 ${
+                                    isTargetFulfilled ? 'bg-emerald-500' : 'bg-amber-500'
+                                }`}
+                                style={{ width: `${progressPct}%` }}
+                            />
+                        </div>
+                        <div className="flex justify-between text-[11px] text-slate-400 mt-1 font-mono">
+                            <span>{totalHours} JP Terjadwal</span>
+                            <span>Target: 24 JP</span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* View Mode: Cards */}
+            {viewMode === 'cards' ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {daysOfWeek
+                        .filter((day) => selectedDay === 'semua' || selectedDay === day)
+                        .map((day) => {
+                            const dayItems = schedulesByDay[day] || [];
+                            return (
+                                <div
+                                    key={day}
+                                    className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col"
+                                >
+                                    <div className="px-4 py-3 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                                            <h3 className="font-bold text-slate-800 text-sm">{day}</h3>
+                                        </div>
+                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700">
+                                            {dayItems.length} Sesi
+                                        </span>
+                                    </div>
+
+                                    <div className="p-3 divide-y divide-slate-100 flex-1">
+                                        {dayItems.length === 0 ? (
+                                            <div className="py-10 text-center text-slate-400 text-xs">
+                                                Tidak ada jadwal mengajar pada hari {day}.
+                                            </div>
+                                        ) : (
+                                            dayItems.map((item) => {
+                                                const wt = currentWeekStart
+                                                    ? item.weekly_topics?.find((w) => w.week_start_date.substring(0, 10) === currentWeekStart)
+                                                    : undefined;
+                                                const topicText = wt?.topic || item.topic;
+                                                return (
+                                                    <div
+                                                        key={item.id}
+                                                        className="py-3 first:pt-1 last:pb-1 group space-y-2"
+                                                    >
+                                                        <div className="flex items-start justify-between gap-2">
+                                                            <div className="min-w-0 flex-1 space-y-1">
+                                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-100 font-mono">
+                                                                        {item.start_time.substring(0, 5)} - {item.end_time.substring(0, 5)}
+                                                                    </span>
+                                                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700">
+                                                                        Kelas {item.school_class?.name}
+                                                                    </span>
+                                                                </div>
+                                                                <h4 className="text-sm font-bold text-slate-900 group-hover:text-emerald-600 transition leading-snug">
+                                                                    {item.subject?.name}
+                                                                </h4>
+                                                                {item.room && (
+                                                                    <p className="text-[11px] text-slate-500 truncate">
+                                                                        📍 Ruang: {item.room}
+                                                                    </p>
+                                                                )}
+                                                            </div>
+
+                                                            <div className="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition shrink-0">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => onOpenEditModal(item)}
+                                                                    className="p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-slate-100"
+                                                                    title="Edit Jadwal"
+                                                                >
+                                                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                                    </svg>
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => onOpenDeleteModal(item)}
+                                                                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                                                                    title="Hapus Jadwal"
+                                                                >
+                                                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+
+                                                        {(topicText || onOpenWeeklyTopicModal) && (
+                                                            <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 border border-slate-200/70 px-2.5 py-1.5">
+                                                                <p className={`text-[11px] truncate ${wt ? 'text-indigo-700 font-medium' : topicText ? 'text-slate-500 italic' : 'text-slate-400 italic'}`}>
+                                                                    {topicText ? `${wt ? 'Topik Minggu Ini' : 'Topik'}: ${topicText}` : 'Topik minggu ini belum diatur'}
+                                                                </p>
+                                                                {onOpenWeeklyTopicModal && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => onOpenWeeklyTopicModal(item)}
+                                                                        className="shrink-0 text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                                                                    >
+                                                                        {wt ? 'Ubah' : '+ Topik'}
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                </div>
+            ) : (
+                /* View Mode: Matrix Timetable Grid */
+                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr className="border-b border-slate-200 bg-slate-50/90 text-slate-700 font-bold uppercase text-[11px]">
+                                    {daysOfWeek.map((day) => (
+                                        <th key={day} className="py-3 px-3 min-w-[170px] border-r border-slate-200 last:border-r-0">
+                                            {day}
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="align-top divide-x divide-slate-200">
+                                <tr>
+                                    {daysOfWeek.map((day) => {
+                                        const dayItems = schedulesByDay[day] || [];
+                                        return (
+                                            <td key={day} className="p-2 space-y-2.5 bg-slate-50/30">
+                                                {dayItems.length === 0 ? (
+                                                    <div className="py-8 text-center text-slate-400 text-[11px]">
+                                                        Kosong
+                                                    </div>
+                                                ) : (
+                                                    dayItems.map((item) => (
+                                                        <div
+                                                            key={item.id}
+                                                            className="rounded-xl border border-emerald-100 bg-white p-2.5 shadow-2xs hover:shadow-xs transition space-y-1"
+                                                        >
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="font-mono text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                                                                    {item.start_time.substring(0, 5)} - {item.end_time.substring(0, 5)}
+                                                                </span>
+                                                                <div className="flex items-center gap-0.5">
+                                                                    {onOpenWeeklyTopicModal && (
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => onOpenWeeklyTopicModal(item)}
+                                                                            className="p-0.5 text-slate-400 hover:text-indigo-600"
+                                                                            title="Atur Topik Mingguan"
+                                                                        >
+                                                                            📖
+                                                                        </button>
+                                                                    )}
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => onOpenEditModal(item)}
+                                                                        className="p-0.5 text-slate-400 hover:text-indigo-600"
+                                                                        title="Edit"
+                                                                    >
+                                                                        ✏️
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => onOpenDeleteModal(item)}
+                                                                        className="p-0.5 text-slate-400 hover:text-rose-600"
+                                                                        title="Hapus"
+                                                                    >
+                                                                        🗑️
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                            <h5 className="font-bold text-slate-900 text-xs">
+                                                                {item.subject?.name}
+                                                            </h5>
+                                                            <p className="text-[11px] text-indigo-700 font-semibold truncate">
+                                                                🏫 Kelas {item.school_class?.name}
+                                                            </p>
+                                                            {item.room && (
+                                                                <p className="text-[10px] text-slate-400">
+                                                                    📍 {item.room}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
