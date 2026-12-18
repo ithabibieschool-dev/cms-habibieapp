@@ -669,6 +669,13 @@ export default function NonFinanceGovDashboardView({ user, stats }: Props) {
                             icon: <ClipboardList className="h-4 w-4 text-emerald-600" />,
                         },
                         {
+                            title: 'HS Curriculum & Action',
+                            desc: 'Petakan kurikulum, kategori, mata pelajaran, hingga topik materi belajar setiap siswa.',
+                            href: route('hs-curriculum.index'),
+                            accent: 'border-amber-200 hover:border-amber-400 bg-amber-50/30',
+                            icon: <GraduationCap className="h-4 w-4 text-amber-600" />,
+                        },
+                        {
                             title: 'Manajemen Ruangan',
                             desc: 'Atur daftar ruang kelas, kapasitas, dan fasilitas untuk jadwal & trial class.',
                             href: route('rooms.index'),

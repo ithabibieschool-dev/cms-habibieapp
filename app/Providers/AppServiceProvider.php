@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\HsCurriculumAssignment;
+use App\Policies\HsCurriculumPolicy;
 use App\Services\SchoolPresetService;
 use App\Services\SettingService;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Pengaman performa & integritas: Cegah N+1 Query, silent attribute discard, & missing attributes di non-produksi
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        Gate::policy(HsCurriculumAssignment::class, HsCurriculumPolicy::class);
 
         // Global authorization bypass: Superadmin memiliki seluruh hak akses
         Gate::before(function ($user, $ability) {

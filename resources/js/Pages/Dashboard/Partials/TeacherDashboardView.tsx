@@ -349,6 +349,51 @@ export default function TeacherDashboardView({
                 </div>
             </div>
 
+            {/* 2A. Fase Persiapan (Wali Kelas) */}
+            <section className="rounded-2xl border border-line-subtle bg-white p-5 shadow-2xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h3 className="text-sm font-bold text-ink-main">
+                                ⚙️ Fase Persiapan (Wali Kelas)
+                            </h3>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                Fase Persiapan
+                            </span>
+                        </div>
+                        <p className="text-xs text-ink-muted mt-0.5">
+                            Pemetaan pembelajaran siswa binaan pada kelas yang Anda ampu sebagai wali kelas.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <Link
+                        href={route('hs-curriculum.index')}
+                        className="group flex flex-col justify-between p-4 rounded-xl border border-amber-200 hover:border-amber-400 bg-amber-50/30 transition space-y-2"
+                    >
+                        <div className="space-y-1">
+                            <div className="flex items-center justify-between">
+                                <span className="text-lg">🗺️</span>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                    {guruData.homeroom_class ? `Wali Kelas ${guruData.homeroom_class.name}` : 'Wali Kelas'}
+                                </span>
+                            </div>
+                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-brand-primary transition">
+                                HS Curriculum &amp; Action
+                            </h4>
+                            <p className="text-xs text-slate-600 leading-relaxed">
+                                Atur pemetaan kurikulum, kategori mapel, mata pelajaran, hingga topik materi per siswa binaan.
+                            </p>
+                        </div>
+                        <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between text-xs font-semibold text-amber-800 group-hover:text-brand-primary">
+                            <span>Buka Pengaturan HS Curriculum</span>
+                            <span className="transform group-hover:translate-x-1 transition duration-200">&rarr;</span>
+                        </div>
+                    </Link>
+                </div>
+            </section>
+
             {/* 2B. Section Tersembunyi / Lipat: Jadwal Mengajar & Rombel (Progressive Disclosure) */}
             <div className="rounded-2xl border border-line-subtle bg-white shadow-2xs overflow-hidden">
                 <button

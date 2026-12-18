@@ -194,6 +194,7 @@ class RolePermissionSeeder extends Seeder
                 'lms.iep.manage',
                 'lms.portfolio.manage',
                 'lms.mentoring.manage',
+                'hs_curriculum.manage',
             ],
 
             'Karyawan' => [
@@ -272,6 +273,7 @@ class RolePermissionSeeder extends Seeder
                 're_registration.dispensation',
                 'branches.manage',
                 'audit_logs.view',
+                'hs_curriculum.manage',
             ],
 
             'Tata Kelola Keuangan' => [
@@ -303,6 +305,7 @@ class RolePermissionSeeder extends Seeder
                 'admissions.manage',
                 're_registration.view',
                 're_registration.manage',
+                'hs_curriculum.manage',
             ],
 
             'Wakil Kepala Sekolah' => [
@@ -350,6 +353,7 @@ class RolePermissionSeeder extends Seeder
                 'lms.iep.manage',
                 'lms.portfolio.manage',
                 'lms.mentoring.manage',
+                'hs_curriculum.manage',
             ],
 
             'Guru Mata Pelajaran' => [

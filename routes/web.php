@@ -235,6 +235,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/academic/classes/{class}/subjects/autofill', [SchoolClassController::class, 'autofillSubjects'])->name('academic.classes.subjects.autofill');
     });
 
+    // HS Curriculum & Action (Pemetaan Belajar Siswa untuk Wali Kelas & TU)
+    Route::middleware('permission:hs_curriculum.manage')->group(function () {
+        Route::get('/hs-curriculum', [\App\Http\Controllers\HsCurriculumController::class, 'index'])->name('hs-curriculum.index');
+        Route::put('/hs-curriculum/students/{student}', [\App\Http\Controllers\HsCurriculumController::class, 'syncStudent'])->name('hs-curriculum.students.sync');
+        Route::put('/hs-curriculum/classes/{schoolClass}/default', [\App\Http\Controllers\HsCurriculumController::class, 'syncClassDefault'])->name('hs-curriculum.classes.default.sync');
+    });
+
     // ----------------------------------------------------
     // GRUP 3: KESISWAAN & PENILAIAN (SIS)
     // ----------------------------------------------------

@@ -6,8 +6,8 @@
       "_vendor-core-Dv7tFLCr.js"
     ]
   },
-  "_AuthenticatedLayout-w5r2q_Yl.js": {
-    "file": "assets/AuthenticatedLayout-w5r2q_Yl.js",
+  "_AuthenticatedLayout-Cg9Onvxo.js": {
+    "file": "assets/AuthenticatedLayout-Cg9Onvxo.js",
     "name": "AuthenticatedLayout",
     "imports": [
       "resources/js/app.tsx",
@@ -152,13 +152,13 @@
     ]
   },
   "resources/js/Layouts/CustomHtmlShellLayout.tsx": {
-    "file": "assets/CustomHtmlShellLayout-BeMm5coP.js",
+    "file": "assets/CustomHtmlShellLayout-DxOx9_Z0.js",
     "name": "CustomHtmlShellLayout",
     "src": "resources/js/Layouts/CustomHtmlShellLayout.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_sanitizeHtml-CJ4k05ZO.js",
       "resources/js/app.tsx",
@@ -167,13 +167,13 @@
     ]
   },
   "resources/js/Layouts/Fm27Layout.tsx": {
-    "file": "assets/Fm27Layout-DneaX_I8.js",
+    "file": "assets/Fm27Layout-ChiY-Nn_.js",
     "name": "Fm27Layout",
     "src": "resources/js/Layouts/Fm27Layout.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -181,7 +181,7 @@
     ]
   },
   "resources/js/Pages/Academic/Index.tsx": {
-    "file": "assets/Index-BapavYIj.js",
+    "file": "assets/Index-DDcyWVPB.js",
     "name": "Index",
     "src": "resources/js/Pages/Academic/Index.tsx",
     "isDynamicEntry": true,
@@ -189,7 +189,7 @@
       "_vendor-core-Dv7tFLCr.js",
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Academic/Partials/AcademicYearHeaderBar.tsx",
       "resources/js/Pages/Academic/Partials/AcademicClassTable.tsx",
       "resources/js/Pages/Academic/Partials/AcademicCurriculumSection.tsx",
@@ -394,13 +394,13 @@
     ]
   },
   "resources/js/Pages/Academic/ReRegistration/Index.tsx": {
-    "file": "assets/Index-BjyGE9TG.js",
+    "file": "assets/Index-BeEA6LH1.js",
     "name": "Index",
     "src": "resources/js/Pages/Academic/ReRegistration/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "resources/js/Pages/Academic/ReRegistration/Partials/BatchAssignModal.tsx",
       "resources/js/Pages/Academic/ReRegistration/Partials/DispensationModal.tsx",
@@ -447,7 +447,7 @@
     ]
   },
   "resources/js/Pages/Administration/Admissions/Index.tsx": {
-    "file": "assets/Index-C8yhSbqj.js",
+    "file": "assets/Index-DJDkf77s.js",
     "name": "Index",
     "src": "resources/js/Pages/Administration/Admissions/Index.tsx",
     "isDynamicEntry": true,
@@ -457,7 +457,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js"
@@ -484,7 +484,7 @@
     ]
   },
   "resources/js/Pages/Administration/Letters/Index.tsx": {
-    "file": "assets/Index-Du6wWBcQ.js",
+    "file": "assets/Index-zAbvKPDU.js",
     "name": "Index",
     "src": "resources/js/Pages/Administration/Letters/Index.tsx",
     "isDynamicEntry": true,
@@ -494,7 +494,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js"
@@ -608,13 +608,13 @@
     ]
   },
   "resources/js/Pages/Candidates/Index.tsx": {
-    "file": "assets/Index-CMwfxM4B.js",
+    "file": "assets/Index-Dw7SUTZp.js",
     "name": "Index",
     "src": "resources/js/Pages/Candidates/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -667,13 +667,13 @@
     ]
   },
   "resources/js/Pages/Candidates/Show.tsx": {
-    "file": "assets/Show-BB2Ji9cN.js",
+    "file": "assets/Show-CDLSWiOo.js",
     "name": "Show",
     "src": "resources/js/Pages/Candidates/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Candidates/Partials/CandidateTimelineTab.tsx",
       "resources/js/Pages/Candidates/Partials/CandidateBiodataTab.tsx",
       "resources/js/Pages/Candidates/Partials/CandidateDocumentsTab.tsx",
@@ -686,13 +686,13 @@
     ]
   },
   "resources/js/Pages/Cbt/Index.tsx": {
-    "file": "assets/Index-B7lZyQh_.js",
+    "file": "assets/Index-BmwaMS4c.js",
     "name": "Index",
     "src": "resources/js/Pages/Cbt/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -709,14 +709,14 @@
     ]
   },
   "resources/js/Pages/Classes/Index.tsx": {
-    "file": "assets/Index-D6hl3x-9.js",
+    "file": "assets/Index-DZsDG_6E.js",
     "name": "Index",
     "src": "resources/js/Pages/Classes/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Academic/Partials/ClassSubjectsModal.tsx",
       "_authorization-D5d7A2p2.js",
       "resources/js/app.tsx",
@@ -728,7 +728,7 @@
     ]
   },
   "resources/js/Pages/Cms/Sliders.tsx": {
-    "file": "assets/Sliders-BCphez0i.js",
+    "file": "assets/Sliders-D_ORFFBj.js",
     "name": "Sliders",
     "src": "resources/js/Pages/Cms/Sliders.tsx",
     "isDynamicEntry": true,
@@ -737,7 +737,7 @@
       "_InputLabel-BqRmzGv3.js",
       "_PrimaryButton-40NRFqfT.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -745,7 +745,7 @@
     ]
   },
   "resources/js/Pages/Counseling/Index.tsx": {
-    "file": "assets/Index-dJyidfLQ.js",
+    "file": "assets/Index-4aanSZrQ.js",
     "name": "Index",
     "src": "resources/js/Pages/Counseling/Index.tsx",
     "isDynamicEntry": true,
@@ -758,7 +758,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -766,7 +766,7 @@
     ]
   },
   "resources/js/Pages/Curriculum/Index.tsx": {
-    "file": "assets/Index-D6l32DJJ.js",
+    "file": "assets/Index-BuDXxi1u.js",
     "name": "Index",
     "src": "resources/js/Pages/Curriculum/Index.tsx",
     "isDynamicEntry": true,
@@ -775,7 +775,7 @@
       "_vendor-core-Dv7tFLCr.js",
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_ApplicationLogo-C5X2xnu9.js",
       "_vendor-ui-ICk364eA.js"
@@ -803,14 +803,14 @@
     ]
   },
   "resources/js/Pages/Dashboard.tsx": {
-    "file": "assets/Dashboard-i_cPkp8m.js",
+    "file": "assets/Dashboard-B5hWuxb-.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Dashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "resources/js/Pages/Dashboard/Partials/AdminDashboardView.tsx",
       "resources/js/Pages/Dashboard/Partials/FinanceGovDashboardView.tsx",
@@ -905,7 +905,7 @@
     ]
   },
   "resources/js/Pages/Dashboard/Partials/KepalaTuDashboardView.tsx": {
-    "file": "assets/KepalaTuDashboardView-URgSNqjY.js",
+    "file": "assets/KepalaTuDashboardView-BZ0MGmdu.js",
     "name": "KepalaTuDashboardView",
     "src": "resources/js/Pages/Dashboard/Partials/KepalaTuDashboardView.tsx",
     "isDynamicEntry": true,
@@ -933,7 +933,7 @@
     ]
   },
   "resources/js/Pages/Dashboard/Partials/NonFinanceGovDashboardView.tsx": {
-    "file": "assets/NonFinanceGovDashboardView-Dop-LYWF.js",
+    "file": "assets/NonFinanceGovDashboardView-MFgA8hPX.js",
     "name": "NonFinanceGovDashboardView",
     "src": "resources/js/Pages/Dashboard/Partials/NonFinanceGovDashboardView.tsx",
     "isDynamicEntry": true,
@@ -987,7 +987,7 @@
     ]
   },
   "resources/js/Pages/Dashboard/Partials/TeacherDashboardView.tsx": {
-    "file": "assets/TeacherDashboardView-BJU2cvmn.js",
+    "file": "assets/TeacherDashboardView-CR9Cm5xM.js",
     "name": "TeacherDashboardView",
     "src": "resources/js/Pages/Dashboard/Partials/TeacherDashboardView.tsx",
     "isDynamicEntry": true,
@@ -1012,13 +1012,13 @@
     ]
   },
   "resources/js/Pages/Employee/Index.tsx": {
-    "file": "assets/Index-CbXsEW-D.js",
+    "file": "assets/Index-C3OcQaUY.js",
     "name": "Index",
     "src": "resources/js/Pages/Employee/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Employee/Partials/EmployeeFilterToolbar.tsx",
       "resources/js/Pages/Employee/Partials/EmployeeFormModal.tsx",
       "resources/js/Pages/Employee/Partials/EmployeeStatsCards.tsx",
@@ -1126,14 +1126,14 @@
     ]
   },
   "resources/js/Pages/Employee/Show.tsx": {
-    "file": "assets/Show-CQa_ERVr.js",
+    "file": "assets/Show-COUI4oo-.js",
     "name": "Show",
     "src": "resources/js/Pages/Employee/Show.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js"
@@ -1145,13 +1145,13 @@
     ]
   },
   "resources/js/Pages/EmployeeAttendance/Index.tsx": {
-    "file": "assets/Index-lQOAw6_X.js",
+    "file": "assets/Index-dGgfqP4_.js",
     "name": "Index",
     "src": "resources/js/Pages/EmployeeAttendance/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/EmployeeAttendance/Partials/EmployeeAttendanceModal.tsx",
       "resources/js/Pages/EmployeeAttendance/Partials/EmployeeAttendanceSummaryBar.tsx",
       "resources/js/Pages/EmployeeAttendance/Partials/EmployeeAttendanceTable.tsx",
@@ -1216,13 +1216,13 @@
     ]
   },
   "resources/js/Pages/EmployeeLeave/Index.tsx": {
-    "file": "assets/Index-DUrnwg6a.js",
+    "file": "assets/Index-DMReKYTg.js",
     "name": "Index",
     "src": "resources/js/Pages/EmployeeLeave/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/EmployeeLeave/Partials/LeaveCreateModal.tsx",
       "resources/js/Pages/EmployeeLeave/Partials/LeaveDetailModal.tsx",
       "resources/js/Pages/EmployeeLeave/Partials/LeaveFilterToolbar.tsx",
@@ -1321,7 +1321,7 @@
     ]
   },
   "resources/js/Pages/ExamSchedule/Index.tsx": {
-    "file": "assets/Index-DAxhqVCE.js",
+    "file": "assets/Index-vu93LI3a.js",
     "name": "Index",
     "src": "resources/js/Pages/ExamSchedule/Index.tsx",
     "isDynamicEntry": true,
@@ -1333,7 +1333,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "resources/js/Pages/ExamSchedule/Partials/ExamParticipantsModal.tsx",
       "resources/js/Pages/ExamSchedule/Partials/ExamScheduleModal.tsx",
@@ -1375,13 +1375,13 @@
     ]
   },
   "resources/js/Pages/Extracurricular/Index.tsx": {
-    "file": "assets/Index-Cy97sNtm.js",
+    "file": "assets/Index-PRUTpgt1.js",
     "name": "Index",
     "src": "resources/js/Pages/Extracurricular/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -1389,13 +1389,13 @@
     ]
   },
   "resources/js/Pages/Finance/AdmissionFeeComponent/Index.tsx": {
-    "file": "assets/Index-s2xUNAuW.js",
+    "file": "assets/Index-DdcH4gBk.js",
     "name": "Index",
     "src": "resources/js/Pages/Finance/AdmissionFeeComponent/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_Modal-RBCn8MGG.js",
       "_Pagination-C1Kjy8bx.js",
       "resources/js/app.tsx",
@@ -1406,13 +1406,13 @@
     ]
   },
   "resources/js/Pages/Finance/Billing/Index.tsx": {
-    "file": "assets/Index-c4tU0nog.js",
+    "file": "assets/Index-DRdCQKik.js",
     "name": "Index",
     "src": "resources/js/Pages/Finance/Billing/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Finance/Billing/Partials/BillingCreateModal.tsx",
       "resources/js/Pages/Finance/Billing/Partials/BillingDetailModal.tsx",
       "resources/js/Pages/Finance/Billing/Partials/BillingFilterToolbar.tsx",
@@ -1546,7 +1546,7 @@
     ]
   },
   "resources/js/Pages/Finance/BudgetReconciliation/Index.tsx": {
-    "file": "assets/Index-DinXPg6h.js",
+    "file": "assets/Index-DJTyskN8.js",
     "name": "Index",
     "src": "resources/js/Pages/Finance/BudgetReconciliation/Index.tsx",
     "isDynamicEntry": true,
@@ -1554,7 +1554,7 @@
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
       "_Pagination-C1Kjy8bx.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_sanitizeHtml-CJ4k05ZO.js",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -1581,14 +1581,14 @@
     ]
   },
   "resources/js/Pages/Finance/CashBook/Index.tsx": {
-    "file": "assets/Index-CueUK4Mn.js",
+    "file": "assets/Index-C5cYAM7j.js",
     "name": "Index",
     "src": "resources/js/Pages/Finance/CashBook/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js"
@@ -1694,13 +1694,13 @@
     ]
   },
   "resources/js/Pages/Finance/Reports/Index.tsx": {
-    "file": "assets/Index-BVojA8WF.js",
+    "file": "assets/Index-BwPa_Xai.js",
     "name": "Index",
     "src": "resources/js/Pages/Finance/Reports/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -1708,14 +1708,14 @@
     ]
   },
   "resources/js/Pages/Finance/Settings/Index.tsx": {
-    "file": "assets/Index-DBhWPQI3.js",
+    "file": "assets/Index-CB93Nszg.js",
     "name": "Index",
     "src": "resources/js/Pages/Finance/Settings/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js"
@@ -1734,13 +1734,13 @@
     ]
   },
   "resources/js/Pages/Gradebook/Index.tsx": {
-    "file": "assets/Index-DyWEv09b.js",
+    "file": "assets/Index-DL4UCUXc.js",
     "name": "Index",
     "src": "resources/js/Pages/Gradebook/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Gradebook/Partials/AssessmentFormModal.tsx",
       "resources/js/Pages/Gradebook/Partials/AssessmentGradesModal.tsx",
       "resources/js/Pages/Gradebook/Partials/GradebookFilterBar.tsx",
@@ -1818,8 +1818,36 @@
       "_vendor-core-Dv7tFLCr.js"
     ]
   },
+  "resources/js/Pages/HsCurriculum/Index.tsx": {
+    "file": "assets/Index-CzbPz-H7.js",
+    "name": "Index",
+    "src": "resources/js/Pages/HsCurriculum/Index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-core-Dv7tFLCr.js",
+      "_Modal-RBCn8MGG.js",
+      "_PrimaryButton-40NRFqfT.js",
+      "_SecondaryButton-CtCO_f74.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
+      "resources/js/Pages/HsCurriculum/Partials/CurriculumAssignmentBuilder.tsx",
+      "_vendor-ui-ICk364eA.js",
+      "resources/js/app.tsx",
+      "_ApplicationLogo-C5X2xnu9.js",
+      "_authorization-D5d7A2p2.js"
+    ]
+  },
+  "resources/js/Pages/HsCurriculum/Partials/CurriculumAssignmentBuilder.tsx": {
+    "file": "assets/CurriculumAssignmentBuilder-BAhGYwd-.js",
+    "name": "CurriculumAssignmentBuilder",
+    "src": "resources/js/Pages/HsCurriculum/Partials/CurriculumAssignmentBuilder.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-core-Dv7tFLCr.js",
+      "_SecondaryButton-CtCO_f74.js"
+    ]
+  },
   "resources/js/Pages/Inventory/Index.tsx": {
-    "file": "assets/Index-l-t2Dujt.js",
+    "file": "assets/Index-n80MXisx.js",
     "name": "Index",
     "src": "resources/js/Pages/Inventory/Index.tsx",
     "isDynamicEntry": true,
@@ -1830,7 +1858,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
@@ -1838,7 +1866,7 @@
     ]
   },
   "resources/js/Pages/LMS/Assignment/Index.tsx": {
-    "file": "assets/Index-_Dpc6Fjz.js",
+    "file": "assets/Index-C5oSkLG0.js",
     "name": "Index",
     "src": "resources/js/Pages/LMS/Assignment/Index.tsx",
     "isDynamicEntry": true,
@@ -1851,7 +1879,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
@@ -1859,7 +1887,7 @@
     ]
   },
   "resources/js/Pages/LMS/Assignment/Show.tsx": {
-    "file": "assets/Show-BG3zk53N.js",
+    "file": "assets/Show-D6_r15Ip.js",
     "name": "Show",
     "src": "resources/js/Pages/LMS/Assignment/Show.tsx",
     "isDynamicEntry": true,
@@ -1871,7 +1899,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
@@ -1879,7 +1907,7 @@
     ]
   },
   "resources/js/Pages/LMS/Course/Index.tsx": {
-    "file": "assets/Index-D1abyRnM.js",
+    "file": "assets/Index-Dfe-9YQd.js",
     "name": "Index",
     "src": "resources/js/Pages/LMS/Course/Index.tsx",
     "isDynamicEntry": true,
@@ -1892,7 +1920,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -1900,7 +1928,7 @@
     ]
   },
   "resources/js/Pages/LMS/Course/Show.tsx": {
-    "file": "assets/Show-sbdK7aec.js",
+    "file": "assets/Show-gYj5730l.js",
     "name": "Show",
     "src": "resources/js/Pages/LMS/Course/Show.tsx",
     "isDynamicEntry": true,
@@ -1913,7 +1941,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -1921,7 +1949,7 @@
     ]
   },
   "resources/js/Pages/LMS/Iep/Index.tsx": {
-    "file": "assets/Index-BEEyDIEz.js",
+    "file": "assets/Index-CsfcbjHl.js",
     "name": "Index",
     "src": "resources/js/Pages/LMS/Iep/Index.tsx",
     "isDynamicEntry": true,
@@ -1934,7 +1962,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -1942,7 +1970,7 @@
     ]
   },
   "resources/js/Pages/LMS/Iep/Show.tsx": {
-    "file": "assets/Show-gFrjatot.js",
+    "file": "assets/Show-DURxH6WK.js",
     "name": "Show",
     "src": "resources/js/Pages/LMS/Iep/Show.tsx",
     "isDynamicEntry": true,
@@ -1955,7 +1983,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -1963,7 +1991,7 @@
     ]
   },
   "resources/js/Pages/LMS/Material/Index.tsx": {
-    "file": "assets/Index-oltm5LLb.js",
+    "file": "assets/Index-CHTMeecd.js",
     "name": "Index",
     "src": "resources/js/Pages/LMS/Material/Index.tsx",
     "isDynamicEntry": true,
@@ -1976,7 +2004,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
@@ -1984,7 +2012,7 @@
     ]
   },
   "resources/js/Pages/LMS/Material/Show.tsx": {
-    "file": "assets/Show-CFjp5NHf.js",
+    "file": "assets/Show-C7Znsw3d.js",
     "name": "Show",
     "src": "resources/js/Pages/LMS/Material/Show.tsx",
     "isDynamicEntry": true,
@@ -1997,7 +2025,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
@@ -2005,7 +2033,7 @@
     ]
   },
   "resources/js/Pages/LMS/Mentoring/Index.tsx": {
-    "file": "assets/Index-DK8Zx0jN.js",
+    "file": "assets/Index-BUh42Ao3.js",
     "name": "Index",
     "src": "resources/js/Pages/LMS/Mentoring/Index.tsx",
     "isDynamicEntry": true,
@@ -2018,7 +2046,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2026,7 +2054,7 @@
     ]
   },
   "resources/js/Pages/LMS/Mentoring/Show.tsx": {
-    "file": "assets/Show-C1XjC5ey.js",
+    "file": "assets/Show-s5RW-fYB.js",
     "name": "Show",
     "src": "resources/js/Pages/LMS/Mentoring/Show.tsx",
     "isDynamicEntry": true,
@@ -2039,7 +2067,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2047,7 +2075,7 @@
     ]
   },
   "resources/js/Pages/LMS/Portfolio/Index.tsx": {
-    "file": "assets/Index-6_Hc4ucu.js",
+    "file": "assets/Index-DUVOunzZ.js",
     "name": "Index",
     "src": "resources/js/Pages/LMS/Portfolio/Index.tsx",
     "isDynamicEntry": true,
@@ -2060,7 +2088,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2068,7 +2096,7 @@
     ]
   },
   "resources/js/Pages/LMS/Portfolio/Show.tsx": {
-    "file": "assets/Show-CBkmwddr.js",
+    "file": "assets/Show-DmgrDEUf.js",
     "name": "Show",
     "src": "resources/js/Pages/LMS/Portfolio/Show.tsx",
     "isDynamicEntry": true,
@@ -2081,7 +2109,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2089,14 +2117,14 @@
     ]
   },
   "resources/js/Pages/LearningPreparation/Index.tsx": {
-    "file": "assets/Index-BHfsZK2J.js",
+    "file": "assets/Index-B3XslH2e.js",
     "name": "Index",
     "src": "resources/js/Pages/LearningPreparation/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
       "_PrimaryButton-40NRFqfT.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Schedule/Partials/ClassScheduleTab.tsx",
       "resources/js/Pages/Schedule/Partials/HomeroomAssignModal.tsx",
       "resources/js/Pages/Schedule/Partials/HomeroomWorkloadTab.tsx",
@@ -2142,13 +2170,13 @@
     ]
   },
   "resources/js/Pages/Library/Index.tsx": {
-    "file": "assets/Index-CyETDa0_.js",
+    "file": "assets/Index-DowGbnIv.js",
     "name": "Index",
     "src": "resources/js/Pages/Library/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_formatters-DPDYYoLX.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2157,13 +2185,13 @@
     ]
   },
   "resources/js/Pages/OneUnitData/Index.tsx": {
-    "file": "assets/Index-BygGwZIl.js",
+    "file": "assets/Index-BShPcClp.js",
     "name": "Index",
     "src": "resources/js/Pages/OneUnitData/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -2171,13 +2199,13 @@
     ]
   },
   "resources/js/Pages/OperationalHub/Index.tsx": {
-    "file": "assets/Index-QSbbOR9R.js",
+    "file": "assets/Index-D2qCbeKA.js",
     "name": "Index",
     "src": "resources/js/Pages/OperationalHub/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -2185,13 +2213,13 @@
     ]
   },
   "resources/js/Pages/ParentPortal/Index.tsx": {
-    "file": "assets/Index-CWWSw6PT.js",
+    "file": "assets/Index-IzuXDKl7.js",
     "name": "Index",
     "src": "resources/js/Pages/ParentPortal/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/ParentPortal/Partials/LeaveApplicationModal.tsx",
       "resources/js/Pages/ParentPortal/Partials/ParentAcademicsTab.tsx",
       "resources/js/Pages/ParentPortal/Partials/ParentAttendanceTab.tsx",
@@ -2309,13 +2337,13 @@
     ]
   },
   "resources/js/Pages/Payroll/Index.tsx": {
-    "file": "assets/Index-P8sZV38e.js",
+    "file": "assets/Index-SWf2PGfa.js",
     "name": "Index",
     "src": "resources/js/Pages/Payroll/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Payroll/Partials/DisbursePayrollModal.tsx",
       "resources/js/Pages/Payroll/Partials/EmployeeSalaryConfigModal.tsx",
       "resources/js/Pages/Payroll/Partials/PayrollCashAdvancesTab.tsx",
@@ -2438,13 +2466,13 @@
     ]
   },
   "resources/js/Pages/Payroll/SlipShow.tsx": {
-    "file": "assets/SlipShow-DruiS1EG.js",
+    "file": "assets/SlipShow-Ck6Na5my.js",
     "name": "SlipShow",
     "src": "resources/js/Pages/Payroll/SlipShow.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_formatters-DPDYYoLX.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2453,13 +2481,13 @@
     ]
   },
   "resources/js/Pages/Profile/Edit.tsx": {
-    "file": "assets/Edit-DN0IS2yl.js",
+    "file": "assets/Edit-CsYHRUjD.js",
     "name": "Edit",
     "src": "resources/js/Pages/Profile/Edit.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Profile/Partials/DeleteUserForm.tsx",
       "resources/js/Pages/Profile/Partials/UpdatePasswordForm.tsx",
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.tsx",
@@ -2626,13 +2654,13 @@
     ]
   },
   "resources/js/Pages/ReportCard/Index.tsx": {
-    "file": "assets/Index-D2HnBoA-.js",
+    "file": "assets/Index-jxf4l0ye.js",
     "name": "Index",
     "src": "resources/js/Pages/ReportCard/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_ReportCardIcons-CapDT5YS.js",
       "resources/js/Pages/ReportCard/Partials/HomeroomOverviewTab.tsx",
       "resources/js/Pages/ReportCard/Partials/ReportSettingsTab.tsx",
@@ -2709,7 +2737,7 @@
     ]
   },
   "resources/js/Pages/Room/Index.tsx": {
-    "file": "assets/Index-CAPQ30PE.js",
+    "file": "assets/Index-Dalsdr11.js",
     "name": "Index",
     "src": "resources/js/Pages/Room/Index.tsx",
     "isDynamicEntry": true,
@@ -2722,7 +2750,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
@@ -2730,14 +2758,14 @@
     ]
   },
   "resources/js/Pages/Schedule/Index.tsx": {
-    "file": "assets/Index-BR6ac93h.js",
+    "file": "assets/Index-8tgiKbc1.js",
     "name": "Index",
     "src": "resources/js/Pages/Schedule/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
       "_PrimaryButton-40NRFqfT.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Schedule/Partials/ClassScheduleTab.tsx",
       "resources/js/Pages/Schedule/Partials/HomeroomAssignModal.tsx",
       "resources/js/Pages/Schedule/Partials/HomeroomWorkloadTab.tsx",
@@ -2916,7 +2944,7 @@
     ]
   },
   "resources/js/Pages/Settings/Branches.tsx": {
-    "file": "assets/Branches-BSrkaunl.js",
+    "file": "assets/Branches-woYVGKZC.js",
     "name": "Branches",
     "src": "resources/js/Pages/Settings/Branches.tsx",
     "isDynamicEntry": true,
@@ -2929,7 +2957,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -2937,13 +2965,13 @@
     ]
   },
   "resources/js/Pages/Settings/Index.tsx": {
-    "file": "assets/Index-DW6YrN0T.js",
+    "file": "assets/Index-DPiSUa7c.js",
     "name": "Index",
     "src": "resources/js/Pages/Settings/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Settings/Partials/SchoolCmsTab.tsx",
       "resources/js/Pages/Settings/Partials/SchoolFeatureTogglesTab.tsx",
       "resources/js/Pages/Settings/Partials/SchoolIdentityTab.tsx",
@@ -3014,7 +3042,7 @@
     ]
   },
   "resources/js/Pages/Student/BranchTransfers.tsx": {
-    "file": "assets/BranchTransfers-BQ94TK2e.js",
+    "file": "assets/BranchTransfers-DA1wo1wN.js",
     "name": "BranchTransfers",
     "src": "resources/js/Pages/Student/BranchTransfers.tsx",
     "isDynamicEntry": true,
@@ -3028,7 +3056,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "_vendor-ui-ICk364eA.js",
       "_sanitizeHtml-CJ4k05ZO.js",
@@ -3037,14 +3065,14 @@
     ]
   },
   "resources/js/Pages/Student/Index.tsx": {
-    "file": "assets/Index-BDED_n_f.js",
+    "file": "assets/Index-BFZNmNOA.js",
     "name": "Index",
     "src": "resources/js/Pages/Student/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
       "_PrimaryButton-40NRFqfT.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Student/Partials/StudentDetailModal.tsx",
       "resources/js/Pages/Student/Partials/StudentFilterToolbar.tsx",
       "resources/js/Pages/Student/Partials/StudentFormModal.tsx",
@@ -3193,7 +3221,7 @@
     ]
   },
   "resources/js/Pages/Student/Show.tsx": {
-    "file": "assets/Show-D2oU62SL.js",
+    "file": "assets/Show-BX79ebY5.js",
     "name": "Show",
     "src": "resources/js/Pages/Student/Show.tsx",
     "isDynamicEntry": true,
@@ -3201,7 +3229,7 @@
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
       "_StudentCardItem-C50L24iT.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/Student/Partials/StudentMasteryProgressTab.tsx",
       "resources/js/Pages/Student/Partials/StudentDevelopmentHistoryTab.tsx",
       "resources/js/Pages/Student/Partials/StudentAcademicDossierTab.tsx",
@@ -3222,14 +3250,14 @@
     ]
   },
   "resources/js/Pages/StudentAttendance/Index.tsx": {
-    "file": "assets/Index-Ca3fZMn2.js",
+    "file": "assets/Index-CvE8RkAQ.js",
     "name": "Index",
     "src": "resources/js/Pages/StudentAttendance/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
       "_SecondaryButton-CtCO_f74.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/StudentAttendance/Partials/AttendanceFilterBar.tsx",
       "resources/js/Pages/StudentAttendance/Partials/AttendanceScannerModal.tsx",
       "resources/js/Pages/StudentAttendance/Partials/AttendanceSheetTable.tsx",
@@ -3288,7 +3316,7 @@
     ]
   },
   "resources/js/Pages/StudentLeave/Index.tsx": {
-    "file": "assets/Index-Cl2e2PJS.js",
+    "file": "assets/Index-BCUGVA3z.js",
     "name": "Index",
     "src": "resources/js/Pages/StudentLeave/Index.tsx",
     "isDynamicEntry": true,
@@ -3301,7 +3329,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -3309,7 +3337,7 @@
     ]
   },
   "resources/js/Pages/Students/Cards/Index.tsx": {
-    "file": "assets/Index-BXLuloLs.js",
+    "file": "assets/Index-CaaN3U9w.js",
     "name": "Index",
     "src": "resources/js/Pages/Students/Cards/Index.tsx",
     "isDynamicEntry": true,
@@ -3317,7 +3345,7 @@
       "_vendor-core-Dv7tFLCr.js",
       "_TextInput-V0urS4dr.js",
       "_StudentCardItem-C50L24iT.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -3345,13 +3373,13 @@
     ]
   },
   "resources/js/Pages/Surveys/Index.tsx": {
-    "file": "assets/Index-CPEAt_e-.js",
+    "file": "assets/Index-Bqq795NQ.js",
     "name": "Index",
     "src": "resources/js/Pages/Surveys/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_Pagination-C1Kjy8bx.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -3361,13 +3389,13 @@
     ]
   },
   "resources/js/Pages/System/AuditLogs/Index.tsx": {
-    "file": "assets/Index-ApNrFFIx.js",
+    "file": "assets/Index-CKKf-oCG.js",
     "name": "Index",
     "src": "resources/js/Pages/System/AuditLogs/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -3375,13 +3403,13 @@
     ]
   },
   "resources/js/Pages/System/Backups/Index.tsx": {
-    "file": "assets/Index-CuYVpmDk.js",
+    "file": "assets/Index-COp5tQJV.js",
     "name": "Index",
     "src": "resources/js/Pages/System/Backups/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
       "_authorization-D5d7A2p2.js",
@@ -3389,13 +3417,13 @@
     ]
   },
   "resources/js/Pages/System/Roles/Index.tsx": {
-    "file": "assets/Index-Bb1f-lkm.js",
+    "file": "assets/Index-IOzi8SG7.js",
     "name": "Index",
     "src": "resources/js/Pages/System/Roles/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/System/Roles/Partials/RoleCardsHeader.tsx",
       "resources/js/Pages/System/Roles/Partials/RolePermissionMatrix.tsx",
       "resources/js/app.tsx",
@@ -3423,13 +3451,13 @@
     ]
   },
   "resources/js/Pages/System/Users/Index.tsx": {
-    "file": "assets/Index-BwNAuGnx.js",
+    "file": "assets/Index-CI7wkO-C.js",
     "name": "Index",
     "src": "resources/js/Pages/System/Users/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/System/Users/Partials/UserDeleteModal.tsx",
       "resources/js/Pages/System/Users/Partials/UserFilterToolbar.tsx",
       "resources/js/Pages/System/Users/Partials/UserFormModal.tsx",
@@ -3523,13 +3551,13 @@
     ]
   },
   "resources/js/Pages/TeachingJournal/Index.tsx": {
-    "file": "assets/Index-DaPZINfT.js",
+    "file": "assets/Index-C2dwQCVo.js",
     "name": "Index",
     "src": "resources/js/Pages/TeachingJournal/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_authorization-D5d7A2p2.js",
       "resources/js/Pages/TeachingJournal/Partials/EvaluationCriteriaTab.tsx",
       "resources/js/Pages/TeachingJournal/Partials/JournalHistoryTab.tsx",
@@ -3603,7 +3631,7 @@
     ]
   },
   "resources/js/Pages/TeachingSession/Show.tsx": {
-    "file": "assets/Show-4Wi8F8Oi.js",
+    "file": "assets/Show-DmvzA3WR.js",
     "name": "Show",
     "src": "resources/js/Pages/TeachingSession/Show.tsx",
     "isDynamicEntry": true,
@@ -3615,7 +3643,7 @@
       "_PrimaryButton-40NRFqfT.js",
       "_SecondaryButton-CtCO_f74.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_vendor-ui-ICk364eA.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -3623,7 +3651,7 @@
     ]
   },
   "resources/js/Pages/TrialClass/Index.tsx": {
-    "file": "assets/Index-GqCYaMii.js",
+    "file": "assets/Index-CObY7etn.js",
     "name": "Index",
     "src": "resources/js/Pages/TrialClass/Index.tsx",
     "isDynamicEntry": true,
@@ -3631,7 +3659,7 @@
       "resources/js/app.tsx",
       "_vendor-core-Dv7tFLCr.js",
       "_Pagination-C1Kjy8bx.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_trialClassHelpers-BogJMFvs.js",
       "_sanitizeHtml-CJ4k05ZO.js",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -3931,7 +3959,7 @@
     ]
   },
   "resources/js/Pages/TrialClass/Show.tsx": {
-    "file": "assets/Show-BRO-RTvW.js",
+    "file": "assets/Show-BDocTQtQ.js",
     "name": "Show",
     "src": "resources/js/Pages/TrialClass/Show.tsx",
     "isDynamicEntry": true,
@@ -3941,7 +3969,7 @@
       "_InputLabel-BqRmzGv3.js",
       "_PrimaryButton-40NRFqfT.js",
       "_TextInput-V0urS4dr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "resources/js/Pages/TrialClass/Partials/ObservationPhysicalSheet.tsx",
       "_authorization-D5d7A2p2.js",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -3962,13 +3990,13 @@
     ]
   },
   "resources/js/Pages/WhatsappGateway/Index.tsx": {
-    "file": "assets/Index-B6FNap7z.js",
+    "file": "assets/Index-DUydvhrG.js",
     "name": "Index",
     "src": "resources/js/Pages/WhatsappGateway/Index.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-core-Dv7tFLCr.js",
-      "_AuthenticatedLayout-w5r2q_Yl.js",
+      "_AuthenticatedLayout-Cg9Onvxo.js",
       "_Pagination-C1Kjy8bx.js",
       "resources/js/app.tsx",
       "_ApplicationLogo-C5X2xnu9.js",
@@ -3978,7 +4006,7 @@
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-BH3zMbkQ.js",
+    "file": "assets/app-BLcVoWni.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -4102,6 +4130,8 @@
       "resources/js/Pages/Gradebook/Partials/GradebookFilterBar.tsx",
       "resources/js/Pages/Gradebook/Partials/GradebookMatrixTable.tsx",
       "resources/js/Pages/Gradebook/Partials/GradebookMetricCards.tsx",
+      "resources/js/Pages/HsCurriculum/Index.tsx",
+      "resources/js/Pages/HsCurriculum/Partials/CurriculumAssignmentBuilder.tsx",
       "resources/js/Pages/Inventory/Index.tsx",
       "resources/js/Pages/LMS/Assignment/Index.tsx",
       "resources/js/Pages/LMS/Assignment/Show.tsx",
@@ -4253,7 +4283,7 @@
       "resources/js/Pages/WhatsappGateway/Index.tsx"
     ],
     "css": [
-      "assets/app-uvTLZgkF.css"
+      "assets/app-CrBuiKjm.css"
     ]
   }
 }

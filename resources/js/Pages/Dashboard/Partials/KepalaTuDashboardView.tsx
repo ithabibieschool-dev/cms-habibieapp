@@ -718,6 +718,13 @@ export default function KepalaTuDashboardView({ stats }: { stats: KepalaTuStats 
                             accent: 'border-emerald-200 hover:border-emerald-400 bg-emerald-50/30',
                         },
                         {
+                            icon: '🗺️',
+                            title: 'HS Curriculum & Action',
+                            desc: 'Petakan kurikulum, kategori, mata pelajaran, hingga topik materi belajar setiap siswa.',
+                            href: route('hs-curriculum.index'),
+                            accent: 'border-amber-200 hover:border-amber-400 bg-amber-50/30',
+                        },
+                        {
                             icon: '🚪',
                             title: 'Manajemen Ruangan',
                             desc: 'Atur daftar ruang kelas, kapasitas, dan fasilitas untuk jadwal & trial.',
