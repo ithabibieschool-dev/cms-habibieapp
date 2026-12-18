@@ -32,7 +32,4 @@ php artisan migrate --force
 php artisan optimize:clear
 php artisan optimize
 
-# Pastikan symlink storage tersedia
-php artisan storage:link || true
-
 echo "==> Deploy selesai!"
