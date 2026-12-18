@@ -5,6 +5,12 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+/.antigravity
+/.docs
+/_audit_arsitektur
+/docs/superpowers
+/template/tailwindadmin-react-v1.0.0
+AUDIT_HASIL_RAPAT.md
 /.fleet
 /.idea
 /.nova
