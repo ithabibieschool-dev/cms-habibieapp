@@ -115,6 +115,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/academic/topic-levels/{level}', [\App\Http\Controllers\TopicLevelController::class, 'update'])->name('academic.topic-levels.update');
         Route::delete('/academic/topic-levels/{level}', [\App\Http\Controllers\TopicLevelController::class, 'destroy'])->name('academic.topic-levels.destroy');
 
+        Route::post('/academic/subject-topics/{topic}/modules', [\App\Http\Controllers\SubjectTopicModuleController::class, 'store'])->name('academic.subject-topics.modules.store');
+        Route::put('/academic/topic-modules/{module}', [\App\Http\Controllers\SubjectTopicModuleController::class, 'update'])->name('academic.topic-modules.update');
+        Route::delete('/academic/topic-modules/{module}', [\App\Http\Controllers\SubjectTopicModuleController::class, 'destroy'])->name('academic.topic-modules.destroy');
+
         // Modul Profiling Keahlian Guru (Multi-Mapel, Multi-Tingkatan & Level Materi)
         Route::get('/academic/teachers/{employee}/competencies', [\App\Http\Controllers\TeacherCompetencyController::class, 'show'])->name('academic.teachers.competencies.show');
         Route::put('/academic/teachers/{employee}/competencies', [\App\Http\Controllers\TeacherCompetencyController::class, 'update'])->name('academic.teachers.competencies.update');
@@ -239,6 +243,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:hs_curriculum.manage')->group(function () {
         Route::get('/hs-curriculum', [\App\Http\Controllers\HsCurriculumController::class, 'index'])->name('hs-curriculum.index');
         Route::put('/hs-curriculum/students/{student}', [\App\Http\Controllers\HsCurriculumController::class, 'syncStudent'])->name('hs-curriculum.students.sync');
+        Route::put('/hs-curriculum/students/{student}/action', [\App\Http\Controllers\HsCurriculumController::class, 'syncStudentAction'])->name('hs-curriculum.students.action.sync');
         Route::put('/hs-curriculum/classes/{schoolClass}/default', [\App\Http\Controllers\HsCurriculumController::class, 'syncClassDefault'])->name('hs-curriculum.classes.default.sync');
     });
 

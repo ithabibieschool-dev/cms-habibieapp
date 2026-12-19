@@ -42,7 +42,7 @@ class SubjectController extends Controller
 
         $subjects = $this->subjectService->getSubjects($selectedCurriculumId, $selectedBranchId);
         
-        $gradeLevelsQuery = \App\Models\GradeLevel::query()->with(['branch', 'topics.levels'])->orderBy('level_number');
+        $gradeLevelsQuery = \App\Models\GradeLevel::query()->with(['branch', 'topics.levels', 'topics.modules'])->orderBy('level_number');
         if ($selectedBranchId) {
             $gradeLevelsQuery->where(function ($q) use ($selectedBranchId) {
                 $q->where('school_branch_id', $selectedBranchId)
@@ -70,7 +70,7 @@ class SubjectController extends Controller
             ->orderBy('name')
             ->get();
 
-        $allSubjectsWithTopics = Subject::with(['topics.levels'])
+        $allSubjectsWithTopics = Subject::with(['topics.levels', 'topics.modules'])
             ->where('is_active', true)
             ->orderBy('name')
             ->get();

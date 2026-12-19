@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AcademicYear;
 use App\Models\Curriculum;
 use App\Models\CurriculumCategory;
+use App\Models\HsActionModule;
 use App\Models\HsClassCurriculumDefault;
 use App\Models\HsCurriculumAssignment;
 use App\Models\SchoolClass;
@@ -86,6 +87,8 @@ class HsCurriculumService
                 'subject:id,name,code',
                 'topics:id,subject_id,grade_level_id,name,code,order',
                 'topics.gradeLevel:id,name',
+                'topics.modules' => fn ($q) => $q->where('is_active', true)->orderBy('order')->select(['id', 'subject_topic_id', 'name', 'code', 'description', 'order']),
+                'actionModules:id,hs_curriculum_assignment_id,subject_topic_id,subject_topic_module_id,status,notes',
             ])
                 ->where('academic_year_id', $selectedYearId)
                 ->whereIn('student_id', $studentIds)
@@ -263,28 +266,118 @@ class HsCurriculumService
         });
     }
 
+    /**
+     * Simpan pilihan modul (HS Action) per topik berdasarkan HS Curriculum yang dimiliki siswa.
+     */
+    public function syncStudentAction(Student $student, int $academicYearId, array $actions, int $userId): void
+    {
+        DB::transaction(function () use ($student, $academicYearId, $actions, $userId) {
+            $studentAssignments = HsCurriculumAssignment::with([
+                'topics:id',
+                'topics.modules:id,subject_topic_id',
+            ])
+                ->where('student_id', $student->id)
+                ->where('academic_year_id', $academicYearId)
+                ->get()
+                ->keyBy('id');
+
+            if ($studentAssignments->isEmpty()) {
+                return;
+            }
+
+            HsActionModule::whereIn('hs_curriculum_assignment_id', $studentAssignments->keys())->delete();
+
+            $seenKeys = [];
+            foreach ($actions as $actionItem) {
+                $assignmentId = (int) $actionItem['hs_curriculum_assignment_id'];
+                /** @var HsCurriculumAssignment|null $assignment */
+                $assignment = $studentAssignments->get($assignmentId);
+
+                if (! $assignment) {
+                    continue;
+                }
+
+                $allowedTopics = $assignment->topics->keyBy('id');
+
+                foreach ($actionItem['modules'] ?? [] as $modItem) {
+                    $topicId = (int) $modItem['subject_topic_id'];
+                    $moduleId = (int) $modItem['subject_topic_module_id'];
+
+                    $topic = $allowedTopics->get($topicId);
+                    if (! $topic) {
+                        continue;
+                    }
+
+                    $moduleExistsInTopic = $topic->modules->contains('id', $moduleId);
+                    if (! $moduleExistsInTopic) {
+                        continue;
+                    }
+
+                    $dedupKey = "{$assignmentId}-{$topicId}-{$moduleId}";
+                    if (isset($seenKeys[$dedupKey])) {
+                        continue;
+                    }
+                    $seenKeys[$dedupKey] = true;
+
+                    HsActionModule::create([
+                        'hs_curriculum_assignment_id' => $assignmentId,
+                        'subject_topic_id' => $topicId,
+                        'subject_topic_module_id' => $moduleId,
+                        'status' => 'planned',
+                        'notes' => $modItem['notes'] ?? null,
+                        'created_by' => $userId,
+                        'updated_by' => $userId,
+                    ]);
+                }
+            }
+        });
+    }
+
     private function formatAssignments(Collection $records): array
     {
-        return $records->map(fn ($a) => [
-            'id' => $a->id,
-            'curriculum_id' => $a->curriculum_id,
-            'curriculum_name' => $a->curriculum?->name,
-            'curriculum_category_id' => $a->curriculum_category_id,
-            'curriculum_category_name' => $a->curriculumCategory?->name,
-            'subject_category_id' => $a->subject_category_id,
-            'subject_category_name' => $a->subjectCategory?->name,
-            'subject_id' => $a->subject_id,
-            'subject_name' => $a->subject?->name,
-            'subject_code' => $a->subject?->code,
-            'notes' => $a->notes,
-            'topic_ids' => $a->topics->pluck('id')->values()->all(),
-            'topics' => $a->topics->map(fn ($t) => [
-                'id' => $t->id,
-                'name' => $t->name,
-                'code' => $t->code,
-                'grade_level_name' => $t->gradeLevel?->name,
-            ])->values()->all(),
-        ])->values()->all();
+        return $records->map(function ($a) {
+            $isStudentAssignment = $a instanceof HsCurriculumAssignment;
+
+            return [
+                'id' => $a->id,
+                'curriculum_id' => $a->curriculum_id,
+                'curriculum_name' => $a->curriculum?->name,
+                'curriculum_category_id' => $a->curriculum_category_id,
+                'curriculum_category_name' => $a->curriculumCategory?->name,
+                'subject_category_id' => $a->subject_category_id,
+                'subject_category_name' => $a->subjectCategory?->name,
+                'subject_id' => $a->subject_id,
+                'subject_name' => $a->subject?->name,
+                'subject_code' => $a->subject?->code,
+                'notes' => $a->notes,
+                'topic_ids' => $a->topics->pluck('id')->values()->all(),
+                'topics' => $a->topics->map(fn ($t) => [
+                    'id' => $t->id,
+                    'name' => $t->name,
+                    'code' => $t->code,
+                    'grade_level_name' => $t->gradeLevel?->name,
+                    'modules' => $isStudentAssignment && $t->relationLoaded('modules')
+                        ? $t->modules->map(fn ($m) => [
+                            'id' => $m->id,
+                            'subject_topic_id' => $m->subject_topic_id,
+                            'name' => $m->name,
+                            'code' => $m->code,
+                            'description' => $m->description,
+                            'order' => $m->order,
+                        ])->values()->all()
+                        : [],
+                ])->values()->all(),
+                'action_modules' => $isStudentAssignment && $a->relationLoaded('actionModules')
+                    ? $a->actionModules->map(fn (HsActionModule $am) => [
+                        'id' => $am->id,
+                        'subject_topic_id' => $am->subject_topic_id,
+                        'subject_topic_module_id' => $am->subject_topic_module_id,
+                        'status' => $am->status,
+                        'notes' => $am->notes,
+                    ])->values()->all()
+                    : [],
+            ];
+        })->values()->all();
     }
 
     private function getValidTopicsBySubject(array $assignments): Collection

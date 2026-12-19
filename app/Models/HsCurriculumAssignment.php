@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class HsCurriculumAssignment extends Model
 {
@@ -97,5 +98,10 @@ class HsCurriculumAssignment extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function actionModules(): HasMany
+    {
+        return $this->hasMany(HsActionModule::class, 'hs_curriculum_assignment_id');
     }
 }

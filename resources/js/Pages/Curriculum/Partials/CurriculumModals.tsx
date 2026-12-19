@@ -15,6 +15,7 @@ import {
     Subject,
     SubjectCategory,
     SubjectTopic,
+    SubjectTopicModule,
     SubjectTypeItem,
     TopicLevel,
 } from '@/types';
@@ -88,6 +89,13 @@ interface CurriculumModalsProps {
     levelForm: any;
     submitLevel: FormEventHandler;
 
+    showModuleModal: boolean;
+    setShowModuleModal: (v: boolean) => void;
+    editingModule: SubjectTopicModule | null;
+    targetTopicForModule: SubjectTopic | null;
+    moduleForm: any;
+    submitModule: FormEventHandler;
+
     showDifficultyModal: boolean;
     setShowDifficultyModal: (v: boolean) => void;
     editingDifficulty: MaterialDifficultyLevel | null;
@@ -152,6 +160,12 @@ export default function CurriculumModals({
     targetTopicForLevel,
     levelForm,
     submitLevel,
+    showModuleModal,
+    setShowModuleModal,
+    editingModule,
+    targetTopicForModule,
+    moduleForm,
+    submitModule,
     showDifficultyModal,
     setShowDifficultyModal,
     editingDifficulty,
@@ -995,6 +1009,82 @@ export default function CurriculumModals({
                         </SecondaryButton>
                         <PrimaryButton disabled={levelForm.processing}>
                             {levelForm.processing ? 'Menyimpan...' : 'Simpan Level Materi'}
+                        </PrimaryButton>
+                    </div>
+                </form>
+            </Modal>
+
+            {/* Modal: Tambah / Edit Modul di dalam Topik Materi */}
+            <Modal show={showModuleModal} onClose={() => setShowModuleModal(false)} maxWidth="lg">
+                <form onSubmit={submitModule} className="p-6">
+                    <h3 className="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">
+                        {editingModule ? 'Ubah Modul Materi' : `Tambah Modul Baru untuk "${targetTopicForModule?.name}"`}
+                    </h3>
+
+                    <div className="mt-4 space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <InputLabel htmlFor="mod_code" value="Kode Modul (Opsional)" />
+                                <TextInput
+                                    id="mod_code"
+                                    type="text"
+                                    className="mt-1 block w-full uppercase"
+                                    placeholder="Contoh: MOD-01"
+                                    value={moduleForm.data.code}
+                                    onChange={(e) => moduleForm.setData('code', e.target.value)}
+                                />
+                                <InputError message={moduleForm.errors.code} className="mt-1" />
+                            </div>
+
+                            <div>
+                                <InputLabel htmlFor="mod_order" value="Urutan Modul" />
+                                <TextInput
+                                    id="mod_order"
+                                    type="number"
+                                    min={1}
+                                    className="mt-1 block w-full"
+                                    value={moduleForm.data.order}
+                                    onChange={(e) => moduleForm.setData('order', parseInt(e.target.value, 10) || 1)}
+                                    required
+                                />
+                                <InputError message={moduleForm.errors.order} className="mt-1" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <InputLabel htmlFor="mod_name" value="Nama Modul" />
+                            <TextInput
+                                id="mod_name"
+                                type="text"
+                                className="mt-1 block w-full"
+                                placeholder="Contoh: Modul 1: Pengenalan Pecahan"
+                                value={moduleForm.data.name}
+                                onChange={(e) => moduleForm.setData('name', e.target.value)}
+                                required
+                            />
+                            <InputError message={moduleForm.errors.name} className="mt-1" />
+                        </div>
+
+                        <div>
+                            <InputLabel htmlFor="mod_desc" value="Deskripsi / Ringkasan Modul (Opsional)" />
+                            <textarea
+                                id="mod_desc"
+                                rows={3}
+                                className="mt-1 block w-full rounded-md border-gray-300 text-xs shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                placeholder="Uraikan ringkasan materi atau aktivitas pada modul ini..."
+                                value={moduleForm.data.description}
+                                onChange={(e) => moduleForm.setData('description', e.target.value)}
+                            />
+                            <InputError message={moduleForm.errors.description} className="mt-1" />
+                        </div>
+                    </div>
+
+                    <div className="mt-6 flex justify-end gap-2.5 border-t border-gray-100 pt-4">
+                        <SecondaryButton type="button" onClick={() => setShowModuleModal(false)}>
+                            Batal
+                        </SecondaryButton>
+                        <PrimaryButton disabled={moduleForm.processing}>
+                            {moduleForm.processing ? 'Menyimpan...' : 'Simpan Modul'}
                         </PrimaryButton>
                     </div>
                 </form>

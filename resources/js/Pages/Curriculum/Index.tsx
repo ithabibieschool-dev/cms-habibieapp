@@ -18,6 +18,7 @@ import {
     Subject,
     SubjectCategory,
     SubjectTopic,
+    SubjectTopicModule,
     SubjectTypeItem,
     TopicLevel,
 } from '@/types';
@@ -103,6 +104,10 @@ export default function CurriculumIndex({
     const [showLevelModal, setShowLevelModal] = useState(false);
     const [editingLevel, setEditingLevel] = useState<TopicLevel | null>(null);
     const [targetTopicForLevel, setTargetTopicForLevel] = useState<SubjectTopic | null>(null);
+
+    const [showModuleModal, setShowModuleModal] = useState(false);
+    const [editingModule, setEditingModule] = useState<SubjectTopicModule | null>(null);
+    const [targetTopicForModule, setTargetTopicForModule] = useState<SubjectTopic | null>(null);
 
     // Filter Category in Subject tab
     const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<number | 'all'>('all');
@@ -209,6 +214,14 @@ export default function CurriculumIndex({
         rank_order: 1,
         teaching_scope: '',
         mastery_indicators: '',
+        is_active: true,
+    });
+
+    const moduleForm = useForm({
+        name: '',
+        code: '',
+        description: '',
+        order: 1,
         is_active: true,
     });
 
@@ -745,6 +758,66 @@ export default function CurriculumIndex({
     const handleDeleteLevel = (level: TopicLevel) => {
         if (confirm(`Hapus level "${level.name}"?`)) {
             router.delete(route('academic.topic-levels.destroy', level.id), {
+                preserveScroll: true,
+            });
+        }
+    };
+
+    // Topic Module Form Actions
+    const openCreateModuleModal = (topic: SubjectTopic) => {
+        setEditingModule(null);
+        setTargetTopicForModule(topic);
+        moduleForm.setData({
+            name: '',
+            code: '',
+            description: '',
+            order: (topic.modules?.length || 0) + 1,
+            is_active: true,
+        });
+        moduleForm.clearErrors();
+        setShowModuleModal(true);
+    };
+
+    const openEditModuleModal = (mod: SubjectTopicModule, topic: SubjectTopic) => {
+        setEditingModule(mod);
+        setTargetTopicForModule(topic);
+        moduleForm.setData({
+            name: mod.name,
+            code: mod.code || '',
+            description: mod.description || '',
+            order: mod.order,
+            is_active: mod.is_active,
+        });
+        moduleForm.clearErrors();
+        setShowModuleModal(true);
+    };
+
+    const submitModule: FormEventHandler = (e) => {
+        e.preventDefault();
+        setDismissFlash(false);
+
+        if (editingModule) {
+            moduleForm.put(route('academic.topic-modules.update', editingModule.id), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setShowModuleModal(false);
+                    setEditingModule(null);
+                },
+            });
+        } else if (targetTopicForModule) {
+            moduleForm.post(route('academic.subject-topics.modules.store', targetTopicForModule.id), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setShowModuleModal(false);
+                    moduleForm.reset();
+                },
+            });
+        }
+    };
+
+    const handleDeleteModule = (mod: SubjectTopicModule) => {
+        if (confirm(`Hapus modul "${mod.name}"?`)) {
+            router.delete(route('academic.topic-modules.destroy', mod.id), {
                 preserveScroll: true,
             });
         }
@@ -1321,21 +1394,12 @@ export default function CurriculumIndex({
                                                                             <div className="flex items-center gap-2">
                                                                                 {canManage && (
                                                                                     <>
-                                                                                        {(top.levels?.length || 0) === 0 && (
-                                                                                            <button
-                                                                                                type="button"
-                                                                                                onClick={() => handleSeedTopicLevels(top)}
-                                                                                                className="text-[11px] font-bold text-amber-600 hover:text-amber-800 px-2 py-1 rounded bg-amber-50"
-                                                                                            >
-                                                                                                ⚡ Preset Mudah & Sedang
-                                                                                            </button>
-                                                                                        )}
                                                                                         <button
                                                                                             type="button"
-                                                                                            onClick={() => openCreateLevelModal(top)}
+                                                                                            onClick={() => openCreateModuleModal(top)}
                                                                                             className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded bg-indigo-50"
                                                                                         >
-                                                                                            + Tambah Level
+                                                                                            + Tambah Modul
                                                                                         </button>
                                                                                         <button
                                                                                             type="button"
@@ -1356,39 +1420,38 @@ export default function CurriculumIndex({
                                                                             </div>
                                                                         </div>
 
-                                                                        {/* Levels inside Topic */}
+                                                                        {/* Modules inside Topic */}
                                                                         <div className="mt-3 space-y-2">
                                                                             <div className="text-[11px] font-bold text-gray-600 flex items-center gap-1.5">
-                                                                                <span>🎯 Level Pembagian Materi yang Diajarkan:</span>
-                                                                                <span className="text-gray-400 font-normal">({top.levels?.length || 0} Level)</span>
+                                                                                <span>📦 Daftar Modul Materi:</span>
+                                                                                <span className="text-gray-400 font-normal">({top.modules?.length || 0} Modul)</span>
                                                                             </div>
 
-                                                                            {(top.levels?.length || 0) === 0 ? (
+                                                                            {(top.modules?.length || 0) === 0 ? (
                                                                                 <p className="text-[11px] text-gray-400 italic pl-3">
-                                                                                    Belum ada level materi. Tambahkan level (Mudah, Sedang, dll.) agar siap digunakan untuk profiling guru dan observasi murid.
+                                                                                    Belum ada modul pada topik ini. Klik "+ Tambah Modul" untuk menambahkan modul pembelajaran.
                                                                                 </p>
                                                                             ) : (
                                                                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-                                                                                    {top.levels?.map((lvl) => (
+                                                                                    {top.modules?.map((mod) => (
                                                                                         <div
-                                                                                            key={lvl.id}
+                                                                                            key={mod.id}
                                                                                             className="rounded-lg border border-gray-100 bg-slate-50/70 p-3 flex flex-col justify-between space-y-2"
                                                                                         >
                                                                                             <div>
-                                                                                                <div className="flex items-center justify-between">
+                                                                                                <div className="flex items-center justify-between gap-2">
                                                                                                     <span className="font-bold text-xs text-gray-900">
-                                                                                                        Tier #{lvl.rank_order} • {lvl.name}
+                                                                                                        Modul #{mod.order} • {mod.name}
                                                                                                     </span>
-                                                                                                    <span className="text-[10px] font-mono text-gray-400">
-                                                                                                        {lvl.code}
-                                                                                                    </span>
+                                                                                                    {mod.code && (
+                                                                                                        <span className="text-[10px] font-mono text-gray-400 shrink-0">
+                                                                                                            {mod.code}
+                                                                                                        </span>
+                                                                                                    )}
                                                                                                 </div>
-                                                                                                <p className="text-[11px] text-gray-600 mt-1 line-clamp-2">
-                                                                                                    <span className="font-semibold text-gray-700">Materi Ajar:</span> {lvl.teaching_scope}
-                                                                                                </p>
-                                                                                                {lvl.mastery_indicators && (
-                                                                                                    <p className="text-[10px] text-indigo-700 mt-1 line-clamp-2 bg-indigo-50/60 p-1 rounded">
-                                                                                                        <span className="font-semibold">Indikator:</span> {lvl.mastery_indicators}
+                                                                                                {mod.description && (
+                                                                                                    <p className="text-[11px] text-gray-600 mt-1 line-clamp-2">
+                                                                                                        {mod.description}
                                                                                                     </p>
                                                                                                 )}
                                                                                             </div>
@@ -1397,14 +1460,14 @@ export default function CurriculumIndex({
                                                                                                 <div className="flex items-center justify-end gap-2 pt-1 border-t border-gray-200/50 text-[10px]">
                                                                                                     <button
                                                                                                         type="button"
-                                                                                                        onClick={() => openEditLevelModal(lvl, top)}
+                                                                                                        onClick={() => openEditModuleModal(mod, top)}
                                                                                                         className="text-indigo-600 font-semibold hover:underline"
                                                                                                     >
                                                                                                         Edit
                                                                                                     </button>
                                                                                                     <button
                                                                                                         type="button"
-                                                                                                        onClick={() => handleDeleteLevel(lvl)}
+                                                                                                        onClick={() => handleDeleteModule(mod)}
                                                                                                         className="text-red-500 font-semibold hover:underline"
                                                                                                     >
                                                                                                         Hapus
@@ -2213,6 +2276,7 @@ export default function CurriculumIndex({
                 showCategoryModal ||
                 showTopicModal ||
                 showLevelModal ||
+                showModuleModal ||
                 showDifficultyModal ||
                 Boolean(competencyTeacher)) && (
                 <Suspense fallback={null}>
@@ -2270,6 +2334,12 @@ export default function CurriculumIndex({
                         targetTopicForLevel={targetTopicForLevel}
                         levelForm={levelForm}
                         submitLevel={submitLevel}
+                        showModuleModal={showModuleModal}
+                        setShowModuleModal={setShowModuleModal}
+                        editingModule={editingModule}
+                        targetTopicForModule={targetTopicForModule}
+                        moduleForm={moduleForm}
+                        submitModule={submitModule}
                         showDifficultyModal={showDifficultyModal}
                         setShowDifficultyModal={setShowDifficultyModal}
                         editingDifficulty={editingDifficulty}

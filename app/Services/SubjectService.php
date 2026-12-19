@@ -26,7 +26,7 @@ class SubjectService
      */
     public function getSubjects(?int $curriculumId = null, ?int $branchId = null, ?int $categoryId = null): Collection
     {
-        $query = Subject::with(['curriculum', 'gradeLevels', 'category', 'branch', 'topics.levels'])->orderBy('order')->orderBy('name');
+        $query = Subject::with(['curriculum', 'gradeLevels', 'category', 'branch', 'topics.levels', 'topics.modules'])->orderBy('order')->orderBy('name');
 
         if ($curriculumId) {
             $query->where('curriculum_id', $curriculumId);

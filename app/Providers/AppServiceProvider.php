@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\HsCurriculumAssignment;
+use App\Models\SubjectTopicModule;
 use App\Policies\HsCurriculumPolicy;
+use App\Policies\SubjectTopicModulePolicy;
 use App\Services\SchoolPresetService;
 use App\Services\SettingService;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         Gate::policy(HsCurriculumAssignment::class, HsCurriculumPolicy::class);
+        Gate::policy(SubjectTopicModule::class, SubjectTopicModulePolicy::class);
 
         // Global authorization bypass: Superadmin memiliki seluruh hak akses
         Gate::before(function ($user, $ability) {

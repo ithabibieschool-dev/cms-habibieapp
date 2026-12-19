@@ -165,6 +165,17 @@ export interface SubjectTopic {
     grade_level?: GradeLevel;
     levels_count?: number;
     levels?: TopicLevel[];
+    modules?: SubjectTopicModule[];
+}
+
+export interface SubjectTopicModule {
+    id: number;
+    subject_topic_id: number;
+    name: string;
+    code?: string | null;
+    description?: string | null;
+    order: number;
+    is_active: boolean;
 }
 
 export interface TopicLevel {

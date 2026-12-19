@@ -7,12 +7,14 @@ use App\Models\Curriculum;
 use App\Models\CurriculumCategory;
 use App\Models\Employee;
 use App\Models\GradeLevel;
+use App\Models\HsCurriculumAssignment;
 use App\Models\SchoolBranch;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\SubjectCategory;
 use App\Models\SubjectTopic;
+use App\Models\SubjectTopicModule;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -372,5 +374,101 @@ class HsCurriculumTest extends TestCase
 
         $response->assertForbidden();
         $this->assertDatabaseCount('hs_class_curriculum_defaults', 0);
+    }
+
+    public function test_homeroom_teacher_can_sync_hs_action_modules_for_own_student(): void
+    {
+        $mod1 = SubjectTopicModule::create([
+            'subject_topic_id' => $this->topic1->id,
+            'name' => 'Modul 1A: Nilai Tempat',
+            'code' => 'M1A',
+            'order' => 1,
+            'is_active' => true,
+        ]);
+
+        $mod2 = SubjectTopicModule::create([
+            'subject_topic_id' => $this->topic1->id,
+            'name' => 'Modul 1B: Latihan Bilangan',
+            'code' => 'M1B',
+            'order' => 2,
+            'is_active' => true,
+        ]);
+
+        $unrelatedMod = SubjectTopicModule::create([
+            'subject_topic_id' => $this->topic2->id,
+            'name' => 'Modul Topik 2 (Tidak Di-assign)',
+            'order' => 1,
+            'is_active' => true,
+        ]);
+
+        // Set HS Curriculum siswa hanya untuk topic1
+        $this->actingAs($this->teacherUser)
+            ->put(route('hs-curriculum.students.sync', $this->homeroomStudent), [
+                'academic_year_id' => $this->academicYear->id,
+                'assignments' => [
+                    [
+                        'curriculum_id' => $this->curriculum->id,
+                        'subject_id' => $this->subject->id,
+                        'topic_ids' => [$this->topic1->id],
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $assignment = HsCurriculumAssignment::where('student_id', $this->homeroomStudent->id)->firstOrFail();
+
+        // Simpan HS Action: pilih mod1 saja (dan coba kirim unrelatedMod yang tidak valid)
+        $actionResponse = $this->actingAs($this->teacherUser)
+            ->from(route('hs-curriculum.index'))
+            ->put(route('hs-curriculum.students.action.sync', $this->homeroomStudent), [
+                'academic_year_id' => $this->academicYear->id,
+                'actions' => [
+                    [
+                        'hs_curriculum_assignment_id' => $assignment->id,
+                        'modules' => [
+                            [
+                                'subject_topic_id' => $this->topic1->id,
+                                'subject_topic_module_id' => $mod1->id,
+                            ],
+                            [
+                                'subject_topic_id' => $this->topic2->id,
+                                'subject_topic_module_id' => $unrelatedMod->id,
+                            ],
+                        ],
+                    ],
+                ],
+            ]);
+
+        $actionResponse->assertRedirect(route('hs-curriculum.index'));
+
+        $this->assertDatabaseCount('hs_action_modules', 1);
+        $this->assertDatabaseHas('hs_action_modules', [
+            'hs_curriculum_assignment_id' => $assignment->id,
+            'subject_topic_id' => $this->topic1->id,
+            'subject_topic_module_id' => $mod1->id,
+        ]);
+        $this->assertDatabaseMissing('hs_action_modules', [
+            'subject_topic_module_id' => $mod2->id,
+        ]);
+
+        // Pastikan halaman index memuat modul topik dan action_modules tanpa lazy-loading violation
+        $reload = $this->actingAs($this->teacherUser)->get(route('hs-curriculum.index'));
+        $reload->assertOk();
+        $reload->assertInertia(fn (Assert $page) => $page
+            ->has('classes.0.students.0.assignments.0.topics.0.modules', 2)
+            ->has('classes.0.students.0.assignments.0.action_modules', 1)
+            ->where('classes.0.students.0.assignments.0.action_modules.0.subject_topic_module_id', $mod1->id)
+        );
+    }
+
+    public function test_homeroom_teacher_cannot_sync_hs_action_for_another_class_student(): void
+    {
+        $response = $this->actingAs($this->teacherUser)
+            ->put(route('hs-curriculum.students.action.sync', $this->otherStudent), [
+                'academic_year_id' => $this->academicYear->id,
+                'actions' => [],
+            ]);
+
+        $response->assertForbidden();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveClassHsCurriculumDefaultRequest;
+use App\Http\Requests\SaveStudentHsActionRequest;
 use App\Http\Requests\SaveStudentHsCurriculumRequest;
 use App\Models\HsCurriculumAssignment;
 use App\Models\SchoolClass;
@@ -81,5 +82,24 @@ class HsCurriculumController extends Controller
         };
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Simpan pilihan modul HS Action siswa berdasarkan HS Curriculum yang telah ditetapkan.
+     */
+    public function syncStudentAction(SaveStudentHsActionRequest $request, Student $student): RedirectResponse
+    {
+        $this->authorize('manageStudent', [HsCurriculumAssignment::class, $student]);
+
+        $validated = $request->validated();
+
+        $this->hsCurriculumService->syncStudentAction(
+            $student,
+            (int) $validated['academic_year_id'],
+            $validated['actions'],
+            (int) $request->user()->id
+        );
+
+        return redirect()->back()->with('success', "Pemetaan modul HS Action untuk {$student->name} berhasil disimpan.");
     }
 }

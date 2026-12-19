@@ -9,6 +9,7 @@ import CurriculumAssignmentBuilder, {
     AssignmentItem,
     CurriculumCatalog,
 } from './Partials/CurriculumAssignmentBuilder';
+import HsActionPanel, { StudentAssignmentWithAction } from './Partials/HsActionPanel';
 
 interface StudentItem {
     id: number;
@@ -17,7 +18,7 @@ interface StudentItem {
     gender?: string | null;
     learning_type?: string | null;
     grade_level_name?: string | null;
-    assignments: AssignmentItem[];
+    assignments: StudentAssignmentWithAction[];
 }
 
 interface ClassItem {
@@ -374,6 +375,10 @@ export default function HsCurriculumIndex({
                                                 (acc, a) => acc + a.topic_ids.length,
                                                 0
                                             );
+                                            const totalActionModules = student.assignments.reduce(
+                                                (acc, a) => acc + (a.action_modules?.length ?? 0),
+                                                0
+                                            );
                                             return (
                                                 <button
                                                     key={student.id}
@@ -402,7 +407,7 @@ export default function HsCurriculumIndex({
                                                         }`}
                                                     >
                                                         {totalSubjects > 0
-                                                            ? `${totalSubjects} Mapel • ${totalTopics} Topik`
+                                                            ? `${totalSubjects} Mapel • ${totalTopics} Topik${totalActionModules > 0 ? ` • ${totalActionModules} Modul` : ''}`
                                                             : 'Belum diatur'}
                                                     </span>
                                                 </button>
@@ -471,15 +476,14 @@ export default function HsCurriculumIndex({
                                         </div>
 
                                         {activeDetailTab === 'action' ? (
-                                            <div className="p-8 text-center space-y-2">
-                                                <div className="text-3xl">🎯</div>
-                                                <h4 className="text-sm font-bold text-slate-900">
-                                                    HS Action (Tahap Berikutnya)
-                                                </h4>
-                                                <p className="text-xs text-slate-500 max-w-md mx-auto">
-                                                    Pengaturan rencana aksi, target pencapaian, dan tindak lanjut untuk pemetaan HS Curriculum siswa akan ditambahkan pada tahap pengembangan berikutnya.
-                                                </p>
-                                            </div>
+                                            <HsActionPanel
+                                                studentId={selectedStudent.id}
+                                                studentName={selectedStudent.name}
+                                                academicYearId={selectedAcademicYearId}
+                                                assignments={selectedStudent.assignments}
+                                                onGoToCurriculum={() => setActiveDetailTab('curriculum')}
+                                                onBeforeSave={() => setDismissFlash(false)}
+                                            />
                                         ) : (
                                             <div className="p-4 sm:p-5 space-y-5">
                                                 <CurriculumAssignmentBuilder

@@ -58,6 +58,14 @@ class SubjectTopic extends Model
     }
 
     /**
+     * Get the modules under this topic.
+     */
+    public function modules(): HasMany
+    {
+        return $this->hasMany(SubjectTopicModule::class, 'subject_topic_id')->orderBy('order');
+    }
+
+    /**
      * Scope query to a specific subject and grade level.
      */
     public function scopeForSubjectAndGrade($query, int $subjectId, int $gradeLevelId)
