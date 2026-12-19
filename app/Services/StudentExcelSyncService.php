@@ -289,6 +289,7 @@ class StudentExcelSyncService
         }
 
         $items = [];
+        $seenUnique = ['nisn' => [], 'nis' => []];
         foreach (array_slice($rawRows, 1) as $offset => $row) {
             $rowNumber = $offset + 2;
             $extracted = $this->extractRowData($row, $colIndexMap);
@@ -308,6 +309,31 @@ class StudentExcelSyncService
 
             [$existing, $matchedBy] = $this->findExistingStudentWithMatch($extracted, $matchBy);
 
+            if (! $existing && empty($extracted['name'])) {
+                $items[] = [
+                    'row_number' => $rowNumber,
+                    'action' => 'error',
+                    'matched_by' => null,
+                    'existing' => null,
+                    'note' => "Baris {$rowNumber}: Kolom 'name' kosong sehingga dilewati.",
+                    'data' => $extracted,
+                ];
+                continue;
+            }
+
+            $conflictError = $this->findUniqueFieldConflict($extracted, $existing, $rowNumber, $seenUnique);
+            if ($conflictError !== null) {
+                $items[] = [
+                    'row_number' => $rowNumber,
+                    'action' => 'error',
+                    'matched_by' => $matchedBy,
+                    'existing' => $existing,
+                    'note' => $conflictError,
+                    'data' => $extracted,
+                ];
+                continue;
+            }
+
             if ($existing) {
                 $hasNonEmpty = collect($extracted)->some(fn ($v) => $v !== null && $v !== '');
                 $items[] = [
@@ -316,18 +342,6 @@ class StudentExcelSyncService
                     'matched_by' => $matchedBy,
                     'existing' => $existing,
                     'note' => $hasNonEmpty ? "Perbarui (cocok {$matchedBy})" : 'Tidak ada kolom berubah',
-                    'data' => $extracted,
-                ];
-                continue;
-            }
-
-            if (empty($extracted['name'])) {
-                $items[] = [
-                    'row_number' => $rowNumber,
-                    'action' => 'error',
-                    'matched_by' => null,
-                    'existing' => null,
-                    'note' => "Baris {$rowNumber}: Kolom 'name' kosong sehingga dilewati.",
                     'data' => $extracted,
                 ];
                 continue;
@@ -379,6 +393,45 @@ class StudentExcelSyncService
         }
 
         return [null, null];
+    }
+
+    /**
+     * Cek apakah kolom unik (nisn, nis) bentrok dengan siswa lain di DB atau duplikat di file Excel.
+     *
+     * @param  array<string, array<string, int>>  $seenUnique
+     */
+    private function findUniqueFieldConflict(array $extracted, ?Student $existing, int $rowNumber, array &$seenUnique): ?string
+    {
+        foreach (['nisn', 'nis'] as $col) {
+            $val = trim((string) ($extracted[$col] ?? ''));
+            if ($val === '') {
+                continue;
+            }
+
+            $label = strtoupper($col);
+
+            if (isset($seenUnique[$col][$val])) {
+                $firstRow = $seenUnique[$col][$val];
+                return "Baris {$rowNumber}: Duplikat {$label} '{$val}' dengan baris {$firstRow} pada file Excel.";
+            }
+
+            $conflict = Student::where($col, $val)
+                ->when($existing, fn ($q) => $q->where('id', '!=', $existing->id))
+                ->first(['id', 'name']);
+
+            if ($conflict) {
+                return "Baris {$rowNumber}: {$label} '{$val}' sudah digunakan oleh siswa lain ({$conflict->name}).";
+            }
+        }
+
+        foreach (['nisn', 'nis'] as $col) {
+            $val = trim((string) ($extracted[$col] ?? ''));
+            if ($val !== '') {
+                $seenUnique[$col][$val] = $rowNumber;
+            }
+        }
+
+        return null;
     }
 
     private function extractRowData(array $row, array $colIndexMap): array

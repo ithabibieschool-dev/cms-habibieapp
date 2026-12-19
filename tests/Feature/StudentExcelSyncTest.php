@@ -187,4 +187,72 @@ class StudentExcelSyncTest extends TestCase
             'previous_school' => 'TK Islam Terpadu',
         ]);
     }
+
+    public function test_detects_duplicate_nis_and_nisn_conflicts_without_crashing(): void
+    {
+        $studentA = Student::create([
+            'nisn' => '3138896475',
+            'nis' => '11111111',
+            'name' => 'Siswa A',
+            'gender' => 'L',
+            'learning_type' => 'reguler',
+            'status' => 'aktif',
+        ]);
+
+        Student::create([
+            'nisn' => '9999999999',
+            'nis' => '22928281',
+            'name' => 'Siswa B',
+            'gender' => 'P',
+            'learning_type' => 'reguler',
+            'status' => 'aktif',
+        ]);
+
+        $csvContent = implode(',', StudentExcelSyncService::TEMPLATE_COLUMNS) . "\n";
+        $colMap = array_flip(StudentExcelSyncService::TEMPLATE_COLUMNS);
+
+        // Baris 2: cocok dengan Siswa A via NISN, tapi mencoba memakai NIS milik Siswa B
+        $row1 = array_fill(0, count(StudentExcelSyncService::TEMPLATE_COLUMNS), '');
+        $row1[$colMap['nisn']] = '3138896475';
+        $row1[$colMap['nis']] = '22928281';
+        $row1[$colMap['name']] = 'Siswa A';
+        $csvContent .= implode(',', $row1) . "\n";
+
+        // Baris 3: siswa baru valid
+        $row2 = array_fill(0, count(StudentExcelSyncService::TEMPLATE_COLUMNS), '');
+        $row2[$colMap['nisn']] = '5555555555';
+        $row2[$colMap['nis']] = '33333333';
+        $row2[$colMap['name']] = 'Siswa C Baru';
+        $csvContent .= implode(',', $row2) . "\n";
+
+        // Baris 4: siswa baru dengan NIS duplikat dari baris 3
+        $row3 = array_fill(0, count(StudentExcelSyncService::TEMPLATE_COLUMNS), '');
+        $row3[$colMap['nisn']] = '6666666666';
+        $row3[$colMap['nis']] = '33333333';
+        $row3[$colMap['name']] = 'Siswa D Duplikat';
+        $csvContent .= implode(',', $row3) . "\n";
+
+        $file = UploadedFile::fake()->createWithContent('conflict.csv', $csvContent);
+
+        $preview = $this->actingAs($this->staffUser)
+            ->postJson(route('students.import.preview'), ['file' => $file, 'match_by' => 'auto']);
+
+        $preview->assertOk()
+            ->assertJsonPath('summary.will_create', 1)
+            ->assertJsonPath('summary.will_update', 0)
+            ->assertJsonPath('summary.error_count', 2)
+            ->assertJsonPath('rows.0.action', 'error')
+            ->assertJsonPath('rows.1.action', 'create')
+            ->assertJsonPath('rows.2.action', 'error');
+
+        $syncResponse = $this->actingAs($this->staffUser)
+            ->post(route('students.import.sync'), ['file' => $file, 'match_by' => 'auto']);
+
+        $syncResponse->assertRedirect()->assertSessionHas('success');
+
+        // Siswa A tidak berubah NIS-nya, Siswa C berhasil dibuat, Siswa D dilewati
+        $this->assertDatabaseHas('students', ['id' => $studentA->id, 'nis' => '11111111']);
+        $this->assertDatabaseHas('students', ['nisn' => '5555555555', 'nis' => '33333333']);
+        $this->assertDatabaseMissing('students', ['nisn' => '6666666666']);
+    }
 }
