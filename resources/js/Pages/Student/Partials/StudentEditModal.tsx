@@ -54,6 +54,16 @@ export default function StudentEditModal({
                 </div>
 
                 <div className="mt-4 flex-1 overflow-y-auto pr-1 space-y-4">
+                    {Object.keys(editForm.errors || {}).length > 0 && (
+                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+                            <p className="font-bold">Gagal memperbarui data siswa. Periksa kembali isian berikut:</p>
+                            <ul className="mt-1 list-disc list-inside space-y-0.5">
+                                {Object.values(editForm.errors as Record<string, string>).map((err, idx) => (
+                                    <li key={idx}>{err}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     {/* Section Identitas */}
                     <div className="space-y-3">
                         <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-wider">Identitas Pokok Siswa</h4>
@@ -388,6 +398,15 @@ export default function StudentEditModal({
                                 income: editForm.data.father_income || '',
                             }}
                             onChange={(field, val) => editForm.setData(`father_${field}`, val)}
+                            errors={{
+                                name: editForm.errors?.father_name,
+                                phone: editForm.errors?.father_phone,
+                                nik: editForm.errors?.father_nik,
+                                birth_year: editForm.errors?.father_birth_year,
+                                education: editForm.errors?.father_education,
+                                occupation: editForm.errors?.father_occupation,
+                                income: editForm.errors?.father_income,
+                            }}
                         />
 
                         <ParentPersonFields
@@ -404,6 +423,15 @@ export default function StudentEditModal({
                                 income: editForm.data.mother_income || '',
                             }}
                             onChange={(field, val) => editForm.setData(`mother_${field}`, val)}
+                            errors={{
+                                name: editForm.errors?.mother_name,
+                                phone: editForm.errors?.mother_phone,
+                                nik: editForm.errors?.mother_nik,
+                                birth_year: editForm.errors?.mother_birth_year,
+                                education: editForm.errors?.mother_education,
+                                occupation: editForm.errors?.mother_occupation,
+                                income: editForm.errors?.mother_income,
+                            }}
                         />
 
                         <ParentPersonFields
@@ -420,6 +448,15 @@ export default function StudentEditModal({
                                 income: editForm.data.guardian_income || '',
                             }}
                             onChange={(field, val) => editForm.setData(`guardian_${field}`, val)}
+                            errors={{
+                                name: editForm.errors?.guardian_name,
+                                phone: editForm.errors?.guardian_phone,
+                                nik: editForm.errors?.guardian_nik,
+                                birth_year: editForm.errors?.guardian_birth_year,
+                                education: editForm.errors?.guardian_education,
+                                occupation: editForm.errors?.guardian_occupation,
+                                income: editForm.errors?.guardian_income,
+                            }}
                         />
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -171,7 +171,7 @@ export default function StudentFormModal({
                     nik: student.nik || '',
                     kk_number: student.kk_number || '',
                     birth_place: student.birth_place || '',
-                    birth_date: student.birth_date || '',
+                    birth_date: student.birth_date ? student.birth_date.substring(0, 10) : '',
                     religion: student.religion || 'Islam',
                     blood_type: student.blood_type || '',
                     child_order: student.child_order ? String(student.child_order) : '',
@@ -197,7 +197,7 @@ export default function StudentFormModal({
                     status: student.status,
                     current_class_id: student.current_class_id || null,
                     grade_level_id: student.grade_level_id || null,
-                    admission_date: student.admission_date || '',
+                    admission_date: student.admission_date ? student.admission_date.substring(0, 10) : '',
                     previous_school: student.previous_school || '',
                     medical_history: student.medical_history || '',
                     weight_kg: student.weight_kg ? String(student.weight_kg) : '',
@@ -299,12 +299,33 @@ export default function StudentFormModal({
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
 
+        const jumpToFirstErrorStep = (errors: Record<string, string>) => {
+            const keys = Object.keys(errors);
+            if (keys.length === 0) return;
+
+            const step2Keys = ['school_branch_id', 'learning_type', 'status', 'current_class_id', 'grade_level_id', 'admission_date', 'previous_school'];
+            const step3Keys = ['father_', 'mother_', 'guardian_', 'emergency_contact_'];
+            const step4Keys = ['weight_kg', 'height_cm', 'medical_history'];
+
+            const firstKey = keys[0];
+            if (step2Keys.includes(firstKey)) {
+                setStep(2);
+            } else if (step3Keys.some((prefix) => firstKey.startsWith(prefix))) {
+                setStep(3);
+            } else if (step4Keys.includes(firstKey)) {
+                setStep(4);
+            } else {
+                setStep(1);
+            }
+        };
+
         if (student) {
             form.put(route('students.update', student.id), {
                 preserveScroll: true,
                 onSuccess: () => {
                     onClose();
                 },
+                onError: jumpToFirstErrorStep,
             });
         } else {
             form.post(route('students.store'), {
@@ -313,6 +334,7 @@ export default function StudentFormModal({
                     onClose();
                     form.reset();
                 },
+                onError: jumpToFirstErrorStep,
             });
         }
     };
@@ -403,6 +425,16 @@ export default function StudentFormModal({
 
                 {/* Form Step Body */}
                 <div className="flex-1 overflow-y-auto px-5 py-4">
+                    {Object.keys(form.errors).length > 0 && (
+                        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+                            <p className="font-bold">Gagal menyimpan data siswa. Periksa kembali isian berikut:</p>
+                            <ul className="mt-1 list-disc list-inside space-y-0.5">
+                                {Object.values(form.errors).map((err, idx) => (
+                                    <li key={idx}>{err}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     {/* Step 1: Biodata */}
                     {step === 1 && (
                         <div className="space-y-4">
@@ -817,6 +849,15 @@ export default function StudentFormModal({
                                     income: form.data.father_income,
                                 }}
                                 onChange={(field, val) => form.setData(`father_${field}` as any, val)}
+                                errors={{
+                                    name: form.errors.father_name,
+                                    phone: form.errors.father_phone,
+                                    nik: form.errors.father_nik,
+                                    birth_year: form.errors.father_birth_year,
+                                    education: form.errors.father_education,
+                                    occupation: form.errors.father_occupation,
+                                    income: form.errors.father_income,
+                                }}
                             />
 
                             <ParentPersonFields
@@ -833,6 +874,15 @@ export default function StudentFormModal({
                                     income: form.data.mother_income,
                                 }}
                                 onChange={(field, val) => form.setData(`mother_${field}` as any, val)}
+                                errors={{
+                                    name: form.errors.mother_name,
+                                    phone: form.errors.mother_phone,
+                                    nik: form.errors.mother_nik,
+                                    birth_year: form.errors.mother_birth_year,
+                                    education: form.errors.mother_education,
+                                    occupation: form.errors.mother_occupation,
+                                    income: form.errors.mother_income,
+                                }}
                             />
 
                             <ParentPersonFields
@@ -849,6 +899,15 @@ export default function StudentFormModal({
                                     income: form.data.guardian_income,
                                 }}
                                 onChange={(field, val) => form.setData(`guardian_${field}` as any, val)}
+                                errors={{
+                                    name: form.errors.guardian_name,
+                                    phone: form.errors.guardian_phone,
+                                    nik: form.errors.guardian_nik,
+                                    birth_year: form.errors.guardian_birth_year,
+                                    education: form.errors.guardian_education,
+                                    occupation: form.errors.guardian_occupation,
+                                    income: form.errors.guardian_income,
+                                }}
                             />
 
                             {/* Kontak Darurat */}
