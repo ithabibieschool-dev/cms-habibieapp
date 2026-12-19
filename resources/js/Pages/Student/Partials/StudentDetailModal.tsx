@@ -2,6 +2,7 @@ import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import { Student } from '@/types';
+import { formatFullAddress } from '@/Utils/formatters';
 import { Link } from '@inertiajs/react';
 import React from 'react';
 
@@ -140,7 +141,7 @@ export default function StudentDetailModal({
                                 <div className="py-0.5">
                                     <span className="text-gray-500 block mb-0.5">Alamat Tempat Tinggal:</span>
                                     <p className="text-gray-800 bg-gray-50 p-2 rounded-lg text-[11px] leading-relaxed">
-                                        {student.address || '-'}
+                                        {formatFullAddress(student) || '-'}
                                     </p>
                                 </div>
                             </div>

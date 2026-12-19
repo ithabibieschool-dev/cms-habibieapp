@@ -57,6 +57,15 @@ Route::get('/linktree', [\App\Http\Controllers\PublicLinktreeController::class, 
 Route::get('/bio', [\App\Http\Controllers\PublicLinktreeController::class, 'index']);
 
 Route::middleware('auth')->group(function () {
+    // API Wilayah Indonesia (Cached Proxy: Provinsi -> Kab/Kota -> Kecamatan -> Kelurahan -> Kode Pos)
+    Route::prefix('api/regions')->name('api.regions.')->group(function () {
+        Route::get('/provinces', [\App\Http\Controllers\IndonesiaRegionController::class, 'provinces'])->name('provinces');
+        Route::get('/regencies', [\App\Http\Controllers\IndonesiaRegionController::class, 'regencies'])->name('regencies');
+        Route::get('/districts', [\App\Http\Controllers\IndonesiaRegionController::class, 'districts'])->name('districts');
+        Route::get('/villages', [\App\Http\Controllers\IndonesiaRegionController::class, 'villages'])->name('villages');
+        Route::get('/postal-codes', [\App\Http\Controllers\IndonesiaRegionController::class, 'postalCodes'])->name('postal-codes');
+    });
+
     // ----------------------------------------------------
     // GRUP 1: AKADEMIK & KURIKULUM (academic.manage)
     // ----------------------------------------------------

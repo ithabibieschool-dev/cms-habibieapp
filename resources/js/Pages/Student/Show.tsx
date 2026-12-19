@@ -6,6 +6,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import StudentCardItem from '@/Components/StudentCardItem';
 import TextInput from '@/Components/TextInput';
+import { formatFullAddress } from '@/Utils/formatters';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import {
     AcademicYear,
@@ -320,12 +321,29 @@ export default function StudentShow({
         gender: 'L' | 'P';
         nisn: string;
         nis: string;
+        nipd: string;
         nik: string;
+        kk_number: string;
         birth_place: string;
         birth_date: string;
         religion: string;
         blood_type: string;
+        child_order: string;
+        siblings_count: string;
         address: string;
+        province_code: string;
+        province_name: string;
+        regency_code: string;
+        regency_name: string;
+        district_code: string;
+        district_name: string;
+        village_code: string;
+        village_name: string;
+        hamlet: string;
+        postal_code: string;
+        latitude: string;
+        longitude: string;
+        distance_to_school_km: string;
         phone: string;
         email: string;
         learning_type: LearningType;
@@ -334,13 +352,31 @@ export default function StudentShow({
         current_class_id: number | null;
         grade_level_id: number | null;
         admission_date: string;
+        previous_school: string;
         medical_history: string;
+        weight_kg: string;
+        height_cm: string;
         father_name: string;
         father_phone: string;
+        father_nik: string;
+        father_birth_year: string;
+        father_education: string;
+        father_occupation: string;
+        father_income: string;
         mother_name: string;
         mother_phone: string;
+        mother_nik: string;
+        mother_birth_year: string;
+        mother_education: string;
+        mother_occupation: string;
+        mother_income: string;
         guardian_name: string;
         guardian_phone: string;
+        guardian_nik: string;
+        guardian_birth_year: string;
+        guardian_education: string;
+        guardian_occupation: string;
+        guardian_income: string;
         emergency_contact_name: string;
         emergency_contact_phone: string;
     }>({
@@ -348,12 +384,29 @@ export default function StudentShow({
         gender: student.gender,
         nisn: student.nisn || '',
         nis: student.nis || '',
+        nipd: student.nipd || '',
         nik: student.nik || '',
+        kk_number: student.kk_number || '',
         birth_place: student.birth_place || '',
         birth_date: student.birth_date ? student.birth_date.substring(0, 10) : '',
         religion: student.religion || 'Islam',
         blood_type: student.blood_type || '',
+        child_order: student.child_order ? String(student.child_order) : '',
+        siblings_count: student.siblings_count !== null && student.siblings_count !== undefined ? String(student.siblings_count) : '',
         address: student.address || '',
+        province_code: student.province_code || '',
+        province_name: student.province_name || '',
+        regency_code: student.regency_code || '',
+        regency_name: student.regency_name || '',
+        district_code: student.district_code || '',
+        district_name: student.district_name || '',
+        village_code: student.village_code || '',
+        village_name: student.village_name || '',
+        hamlet: student.hamlet || '',
+        postal_code: student.postal_code || '',
+        latitude: student.latitude ? String(student.latitude) : '',
+        longitude: student.longitude ? String(student.longitude) : '',
+        distance_to_school_km: student.distance_to_school_km ? String(student.distance_to_school_km) : '',
         phone: student.phone || '',
         email: student.email || '',
         learning_type: student.learning_type,
@@ -362,13 +415,31 @@ export default function StudentShow({
         current_class_id: student.current_class_id || null,
         grade_level_id: student.grade_level_id || null,
         admission_date: student.admission_date ? student.admission_date.substring(0, 10) : '',
+        previous_school: student.previous_school || '',
         medical_history: student.medical_history || '',
+        weight_kg: student.weight_kg ? String(student.weight_kg) : '',
+        height_cm: student.height_cm ? String(student.height_cm) : '',
         father_name: student.father_name || '',
         father_phone: student.father_phone || '',
+        father_nik: student.father_nik || '',
+        father_birth_year: student.father_birth_year || '',
+        father_education: student.father_education || '',
+        father_occupation: student.father_occupation || '',
+        father_income: student.father_income || '',
         mother_name: student.mother_name || '',
         mother_phone: student.mother_phone || '',
+        mother_nik: student.mother_nik || '',
+        mother_birth_year: student.mother_birth_year || '',
+        mother_education: student.mother_education || '',
+        mother_occupation: student.mother_occupation || '',
+        mother_income: student.mother_income || '',
         guardian_name: student.guardian_name || '',
         guardian_phone: student.guardian_phone || '',
+        guardian_nik: student.guardian_nik || '',
+        guardian_birth_year: student.guardian_birth_year || '',
+        guardian_education: student.guardian_education || '',
+        guardian_occupation: student.guardian_occupation || '',
+        guardian_income: student.guardian_income || '',
         emergency_contact_name: student.emergency_contact_name || '',
         emergency_contact_phone: student.emergency_contact_phone || '',
     });
@@ -1080,12 +1151,28 @@ export default function StudentShow({
                                         <dd className="font-mono font-semibold text-gray-900 mt-0.5">{student.nisn || '-'}</dd>
                                     </div>
                                     <div>
-                                        <dt className="text-gray-500 font-medium">NIS (Nomor Induk Sekolah)</dt>
-                                        <dd className="font-mono font-semibold text-gray-900 mt-0.5">{student.nis || '-'}</dd>
+                                        <dt className="text-gray-500 font-medium">NIS / NIPD</dt>
+                                        <dd className="font-mono font-semibold text-gray-900 mt-0.5">{student.nis || '-'} / {student.nipd || '-'}</dd>
                                     </div>
                                     <div>
-                                        <dt className="text-gray-500 font-medium">NIK Siswa</dt>
-                                        <dd className="font-mono font-semibold text-gray-900 mt-0.5">{student.nik || '-'}</dd>
+                                        <dt className="text-gray-500 font-medium">NIK Siswa / No. KK</dt>
+                                        <dd className="font-mono font-semibold text-gray-900 mt-0.5">{student.nik || '-'} / {student.kk_number || '-'}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-gray-500 font-medium">Anak Ke- / Jml Saudara</dt>
+                                        <dd className="font-medium text-gray-900 mt-0.5">
+                                            {student.child_order || '-'} / {student.siblings_count ?? '-'} saudara
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-gray-500 font-medium">Sekolah Asal</dt>
+                                        <dd className="font-medium text-gray-900 mt-0.5">{student.previous_school || '-'}</dd>
+                                    </div>
+                                    <div>
+                                        <dt className="text-gray-500 font-medium">Berat / Tinggi Badan</dt>
+                                        <dd className="font-medium text-gray-900 mt-0.5">
+                                            {student.weight_kg ? `${student.weight_kg} kg` : '-'} / {student.height_cm ? `${student.height_cm} cm` : '-'}
+                                        </dd>
                                     </div>
                                     <div>
                                         <dt className="text-gray-500 font-medium">Tempat, Tanggal Lahir</dt>
@@ -1119,8 +1206,20 @@ export default function StudentShow({
                                     </div>
                                     <div className="sm:col-span-2">
                                         <dt className="text-gray-500 font-medium">Alamat Lengkap</dt>
-                                        <dd className="font-normal text-gray-800 mt-0.5 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-200/70">
-                                            {student.address || 'Belum diisi'}
+                                        <dd className="font-normal text-gray-800 mt-0.5 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-200/70 space-y-1.5">
+                                            <p>{formatFullAddress(student) || 'Belum diisi'}</p>
+                                            {(student.province_name || student.regency_name || student.district_name || student.village_name || student.hamlet || student.postal_code) && (
+                                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1.5 border-t border-slate-200/80 text-[11px] text-slate-600">
+                                                    <div><span className="text-slate-400">Dusun:</span> {student.hamlet || '-'}</div>
+                                                    <div><span className="text-slate-400">Kel./Desa:</span> {student.village_name || '-'}</div>
+                                                    <div><span className="text-slate-400">Kecamatan:</span> {student.district_name || '-'}</div>
+                                                    <div><span className="text-slate-400">Kab./Kota:</span> {student.regency_name || '-'}</div>
+                                                    <div><span className="text-slate-400">Propinsi:</span> {student.province_name || '-'}</div>
+                                                    <div><span className="text-slate-400">Kode Pos:</span> {student.postal_code || '-'}</div>
+                                                    <div><span className="text-slate-400">Lintang / Bujur:</span> {student.latitude && student.longitude ? `${student.latitude}, ${student.longitude}` : '-'}</div>
+                                                    <div><span className="text-slate-400">Jarak ke Sekolah:</span> {student.distance_to_school_km ? `${student.distance_to_school_km} km` : '-'}</div>
+                                                </div>
+                                            )}
                                         </dd>
                                     </div>
                                     <div>
@@ -1164,6 +1263,15 @@ export default function StudentShow({
                                                     </a>
                                                 )}
                                             </div>
+                                            {(student.father_nik || student.father_birth_year || student.father_education || student.father_occupation || student.father_income) && (
+                                                <div className="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                                                    <div><span className="text-slate-400">NIK:</span> {student.father_nik || '-'}</div>
+                                                    <div><span className="text-slate-400">Thn Lahir:</span> {student.father_birth_year || '-'}</div>
+                                                    <div><span className="text-slate-400">Pendidikan:</span> {student.father_education || '-'}</div>
+                                                    <div><span className="text-slate-400">Pekerjaan:</span> {student.father_occupation || '-'}</div>
+                                                    <div className="col-span-2"><span className="text-slate-400">Penghasilan:</span> {student.father_income || '-'}</div>
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Ibu */}
@@ -1185,6 +1293,15 @@ export default function StudentShow({
                                                     </a>
                                                 )}
                                             </div>
+                                            {(student.mother_nik || student.mother_birth_year || student.mother_education || student.mother_occupation || student.mother_income) && (
+                                                <div className="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                                                    <div><span className="text-slate-400">NIK:</span> {student.mother_nik || '-'}</div>
+                                                    <div><span className="text-slate-400">Thn Lahir:</span> {student.mother_birth_year || '-'}</div>
+                                                    <div><span className="text-slate-400">Pendidikan:</span> {student.mother_education || '-'}</div>
+                                                    <div><span className="text-slate-400">Pekerjaan:</span> {student.mother_occupation || '-'}</div>
+                                                    <div className="col-span-2"><span className="text-slate-400">Penghasilan:</span> {student.mother_income || '-'}</div>
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Wali */}
@@ -1196,6 +1313,15 @@ export default function StudentShow({
                                                     <span className="font-mono text-xs text-gray-600">{student.guardian_phone}</span>
                                                 )}
                                             </div>
+                                            {(student.guardian_nik || student.guardian_birth_year || student.guardian_education || student.guardian_occupation || student.guardian_income) && (
+                                                <div className="mt-2 pt-2 border-t border-slate-200/70 grid grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                                                    <div><span className="text-slate-400">NIK:</span> {student.guardian_nik || '-'}</div>
+                                                    <div><span className="text-slate-400">Thn Lahir:</span> {student.guardian_birth_year || '-'}</div>
+                                                    <div><span className="text-slate-400">Pendidikan:</span> {student.guardian_education || '-'}</div>
+                                                    <div><span className="text-slate-400">Pekerjaan:</span> {student.guardian_occupation || '-'}</div>
+                                                    <div className="col-span-2"><span className="text-slate-400">Penghasilan:</span> {student.guardian_income || '-'}</div>
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Kontak Darurat */}

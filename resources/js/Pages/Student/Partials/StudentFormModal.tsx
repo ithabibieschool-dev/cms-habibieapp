@@ -1,6 +1,8 @@
 import InputError from '@/Components/InputError';
+import IndonesiaAddressFields from '@/Components/IndonesiaAddressFields';
 import InputLabel from '@/Components/InputLabel';
 import Modal from '@/Components/Modal';
+import ParentPersonFields from '@/Components/ParentPersonFields';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
@@ -32,12 +34,29 @@ export default function StudentFormModal({
         gender: 'L' | 'P';
         nisn: string;
         nis: string;
+        nipd: string;
         nik: string;
+        kk_number: string;
         birth_place: string;
         birth_date: string;
         religion: string;
         blood_type: string;
+        child_order: string;
+        siblings_count: string;
         address: string;
+        province_code: string;
+        province_name: string;
+        regency_code: string;
+        regency_name: string;
+        district_code: string;
+        district_name: string;
+        village_code: string;
+        village_name: string;
+        hamlet: string;
+        postal_code: string;
+        latitude: string;
+        longitude: string;
+        distance_to_school_km: string;
         phone: string;
         email: string;
         learning_type: LearningType;
@@ -46,13 +65,31 @@ export default function StudentFormModal({
         current_class_id: number | null;
         grade_level_id: number | null;
         admission_date: string;
+        previous_school: string;
         medical_history: string;
+        weight_kg: string;
+        height_cm: string;
         father_name: string;
         father_phone: string;
+        father_nik: string;
+        father_birth_year: string;
+        father_education: string;
+        father_occupation: string;
+        father_income: string;
         mother_name: string;
         mother_phone: string;
+        mother_nik: string;
+        mother_birth_year: string;
+        mother_education: string;
+        mother_occupation: string;
+        mother_income: string;
         guardian_name: string;
         guardian_phone: string;
+        guardian_nik: string;
+        guardian_birth_year: string;
+        guardian_education: string;
+        guardian_occupation: string;
+        guardian_income: string;
         emergency_contact_name: string;
         emergency_contact_phone: string;
     }>({
@@ -60,12 +97,29 @@ export default function StudentFormModal({
         gender: 'L',
         nisn: '',
         nis: '',
+        nipd: '',
         nik: '',
+        kk_number: '',
         birth_place: '',
         birth_date: '',
         religion: 'Islam',
         blood_type: '',
+        child_order: '',
+        siblings_count: '',
         address: '',
+        province_code: '',
+        province_name: '',
+        regency_code: '',
+        regency_name: '',
+        district_code: '',
+        district_name: '',
+        village_code: '',
+        village_name: '',
+        hamlet: '',
+        postal_code: '',
+        latitude: '',
+        longitude: '',
+        distance_to_school_km: '',
         phone: '',
         email: '',
         learning_type: 'reguler',
@@ -74,13 +128,31 @@ export default function StudentFormModal({
         current_class_id: null,
         grade_level_id: null,
         admission_date: new Date().toISOString().split('T')[0],
+        previous_school: '',
         medical_history: '',
+        weight_kg: '',
+        height_cm: '',
         father_name: '',
         father_phone: '',
+        father_nik: '',
+        father_birth_year: '',
+        father_education: '',
+        father_occupation: '',
+        father_income: '',
         mother_name: '',
         mother_phone: '',
+        mother_nik: '',
+        mother_birth_year: '',
+        mother_education: '',
+        mother_occupation: '',
+        mother_income: '',
         guardian_name: '',
         guardian_phone: '',
+        guardian_nik: '',
+        guardian_birth_year: '',
+        guardian_education: '',
+        guardian_occupation: '',
+        guardian_income: '',
         emergency_contact_name: '',
         emergency_contact_phone: '',
     });
@@ -95,12 +167,29 @@ export default function StudentFormModal({
                     gender: student.gender,
                     nisn: student.nisn || '',
                     nis: student.nis || '',
+                    nipd: student.nipd || '',
                     nik: student.nik || '',
+                    kk_number: student.kk_number || '',
                     birth_place: student.birth_place || '',
                     birth_date: student.birth_date || '',
                     religion: student.religion || 'Islam',
                     blood_type: student.blood_type || '',
+                    child_order: student.child_order ? String(student.child_order) : '',
+                    siblings_count: student.siblings_count !== null && student.siblings_count !== undefined ? String(student.siblings_count) : '',
                     address: student.address || '',
+                    province_code: student.province_code || '',
+                    province_name: student.province_name || '',
+                    regency_code: student.regency_code || '',
+                    regency_name: student.regency_name || '',
+                    district_code: student.district_code || '',
+                    district_name: student.district_name || '',
+                    village_code: student.village_code || '',
+                    village_name: student.village_name || '',
+                    hamlet: student.hamlet || '',
+                    postal_code: student.postal_code || '',
+                    latitude: student.latitude ? String(student.latitude) : '',
+                    longitude: student.longitude ? String(student.longitude) : '',
+                    distance_to_school_km: student.distance_to_school_km ? String(student.distance_to_school_km) : '',
                     phone: student.phone || '',
                     email: student.email || '',
                     learning_type: student.learning_type,
@@ -109,13 +198,31 @@ export default function StudentFormModal({
                     current_class_id: student.current_class_id || null,
                     grade_level_id: student.grade_level_id || null,
                     admission_date: student.admission_date || '',
+                    previous_school: student.previous_school || '',
                     medical_history: student.medical_history || '',
+                    weight_kg: student.weight_kg ? String(student.weight_kg) : '',
+                    height_cm: student.height_cm ? String(student.height_cm) : '',
                     father_name: student.father_name || '',
                     father_phone: student.father_phone || '',
+                    father_nik: student.father_nik || '',
+                    father_birth_year: student.father_birth_year || '',
+                    father_education: student.father_education || '',
+                    father_occupation: student.father_occupation || '',
+                    father_income: student.father_income || '',
                     mother_name: student.mother_name || '',
                     mother_phone: student.mother_phone || '',
+                    mother_nik: student.mother_nik || '',
+                    mother_birth_year: student.mother_birth_year || '',
+                    mother_education: student.mother_education || '',
+                    mother_occupation: student.mother_occupation || '',
+                    mother_income: student.mother_income || '',
                     guardian_name: student.guardian_name || '',
                     guardian_phone: student.guardian_phone || '',
+                    guardian_nik: student.guardian_nik || '',
+                    guardian_birth_year: student.guardian_birth_year || '',
+                    guardian_education: student.guardian_education || '',
+                    guardian_occupation: student.guardian_occupation || '',
+                    guardian_income: student.guardian_income || '',
                     emergency_contact_name: student.emergency_contact_name || '',
                     emergency_contact_phone: student.emergency_contact_phone || '',
                 });
@@ -126,12 +233,29 @@ export default function StudentFormModal({
                     gender: 'L',
                     nisn: '',
                     nis: '',
+                    nipd: '',
                     nik: '',
+                    kk_number: '',
                     birth_place: '',
                     birth_date: '',
                     religion: 'Islam',
                     blood_type: '',
+                    child_order: '',
+                    siblings_count: '',
                     address: '',
+                    province_code: '',
+                    province_name: '',
+                    regency_code: '',
+                    regency_name: '',
+                    district_code: '',
+                    district_name: '',
+                    village_code: '',
+                    village_name: '',
+                    hamlet: '',
+                    postal_code: '',
+                    latitude: '',
+                    longitude: '',
+                    distance_to_school_km: '',
                     phone: '',
                     email: '',
                     learning_type: 'reguler',
@@ -140,13 +264,31 @@ export default function StudentFormModal({
                     current_class_id: null,
                     grade_level_id: null,
                     admission_date: new Date().toISOString().split('T')[0],
+                    previous_school: '',
                     medical_history: '',
+                    weight_kg: '',
+                    height_cm: '',
                     father_name: '',
                     father_phone: '',
+                    father_nik: '',
+                    father_birth_year: '',
+                    father_education: '',
+                    father_occupation: '',
+                    father_income: '',
                     mother_name: '',
                     mother_phone: '',
+                    mother_nik: '',
+                    mother_birth_year: '',
+                    mother_education: '',
+                    mother_occupation: '',
+                    mother_income: '',
                     guardian_name: '',
                     guardian_phone: '',
+                    guardian_nik: '',
+                    guardian_birth_year: '',
+                    guardian_education: '',
+                    guardian_occupation: '',
+                    guardian_income: '',
                     emergency_contact_name: '',
                     emergency_contact_phone: '',
                 });
@@ -184,9 +326,9 @@ export default function StudentFormModal({
 
     return (
         <Modal show={show} onClose={onClose} maxWidth="3xl">
-            <form onSubmit={handleSubmit} className="overflow-hidden rounded-2xl bg-white">
+            <form onSubmit={handleSubmit} className="flex max-h-[88vh] flex-col overflow-hidden rounded-2xl bg-white">
                 {/* Header */}
-                <div className="border-b border-gray-100 bg-gray-50/70 p-6 pb-4">
+                <div className="shrink-0 border-b border-gray-100 bg-gray-50/70 px-5 py-3.5">
                     <div className="flex items-center justify-between">
                         <div>
                             <h3 className="text-base font-bold text-gray-900">
@@ -260,7 +402,7 @@ export default function StudentFormModal({
                 </div>
 
                 {/* Form Step Body */}
-                <div className="p-6">
+                <div className="flex-1 overflow-y-auto px-5 py-4">
                     {/* Step 1: Biodata */}
                     {step === 1 && (
                         <div className="space-y-4">
@@ -338,6 +480,62 @@ export default function StudentFormModal({
                                         onChange={(e) => form.setData('nik', e.target.value)}
                                     />
                                     <InputError message={form.errors.nik} className="mt-1" />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <InputLabel htmlFor="nipd" value="NIPD" />
+                                    <TextInput
+                                        id="nipd"
+                                        type="text"
+                                        maxLength={30}
+                                        className="mt-1 block w-full text-xs font-mono"
+                                        placeholder="Nomor Induk Peserta Didik"
+                                        value={form.data.nipd}
+                                        onChange={(e) => form.setData('nipd', e.target.value)}
+                                    />
+                                </div>
+
+                                <div>
+                                    <InputLabel htmlFor="kk_number" value="No. Kartu Keluarga (KK)" />
+                                    <TextInput
+                                        id="kk_number"
+                                        type="text"
+                                        maxLength={20}
+                                        className="mt-1 block w-full text-xs font-mono"
+                                        placeholder="16 digit No. KK"
+                                        value={form.data.kk_number}
+                                        onChange={(e) => form.setData('kk_number', e.target.value)}
+                                    />
+                                </div>
+
+                                <div>
+                                    <InputLabel htmlFor="child_order" value="Anak Ke-" />
+                                    <TextInput
+                                        id="child_order"
+                                        type="number"
+                                        min={1}
+                                        max={30}
+                                        className="mt-1 block w-full text-xs"
+                                        placeholder="1"
+                                        value={form.data.child_order}
+                                        onChange={(e) => form.setData('child_order', e.target.value)}
+                                    />
+                                </div>
+
+                                <div>
+                                    <InputLabel htmlFor="siblings_count" value="Jml Saudara Kandung" />
+                                    <TextInput
+                                        id="siblings_count"
+                                        type="number"
+                                        min={0}
+                                        max={30}
+                                        className="mt-1 block w-full text-xs"
+                                        placeholder="0"
+                                        value={form.data.siblings_count}
+                                        onChange={(e) => form.setData('siblings_count', e.target.value)}
+                                    />
                                 </div>
                             </div>
 
@@ -425,17 +623,28 @@ export default function StudentFormModal({
                                 </div>
                             </div>
 
-                            <div>
-                                <InputLabel htmlFor="address" value="Alamat Lengkap Tempat Tinggal" />
-                                <textarea
-                                    id="address"
-                                    rows={2}
-                                    className="mt-1 block w-full rounded-xl border-gray-300 text-xs shadow-xs focus:border-brand-primary focus:ring-brand-light"
-                                    placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota/Kabupaten..."
-                                    value={form.data.address}
-                                    onChange={(e) => form.setData('address', e.target.value)}
-                                />
-                            </div>
+                            <IndonesiaAddressFields
+                                idPrefix="student_form"
+                                showCoordinates={true}
+                                values={{
+                                    address: form.data.address,
+                                    province_code: form.data.province_code,
+                                    province_name: form.data.province_name,
+                                    regency_code: form.data.regency_code,
+                                    regency_name: form.data.regency_name,
+                                    district_code: form.data.district_code,
+                                    district_name: form.data.district_name,
+                                    village_code: form.data.village_code,
+                                    village_name: form.data.village_name,
+                                    hamlet: form.data.hamlet,
+                                    postal_code: form.data.postal_code,
+                                    latitude: form.data.latitude,
+                                    longitude: form.data.longitude,
+                                    distance_to_school_km: form.data.distance_to_school_km,
+                                }}
+                                onPatch={(patch) => form.setData((prev) => ({ ...prev, ...patch }))}
+                                errors={form.errors}
+                            />
                         </div>
                     )}
 
@@ -575,6 +784,18 @@ export default function StudentFormModal({
                                         onChange={(e) => form.setData('admission_date', e.target.value)}
                                     />
                                 </div>
+
+                                <div>
+                                    <InputLabel htmlFor="previous_school" value="Sekolah Asal" />
+                                    <TextInput
+                                        id="previous_school"
+                                        type="text"
+                                        className="mt-1 block w-full text-xs"
+                                        placeholder="Nama TK / SD / SMP asal..."
+                                        value={form.data.previous_school}
+                                        onChange={(e) => form.setData('previous_school', e.target.value)}
+                                    />
+                                </div>
                             </div>
                         </div>
                     )}
@@ -582,72 +803,58 @@ export default function StudentFormModal({
                     {/* Step 3: Orang Tua & Wali */}
                     {step === 3 && (
                         <div className="space-y-4">
-                            {/* Ayah */}
-                            <div className="rounded-2xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
-                                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
-                                    Data Ayah Kandung
-                                </h4>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <InputLabel htmlFor="father_name" value="Nama Ayah" />
-                                        <TextInput
-                                            id="father_name"
-                                            type="text"
-                                            className="mt-1 block w-full text-xs"
-                                            placeholder="Nama lengkap ayah..."
-                                            value={form.data.father_name}
-                                            onChange={(e) => form.setData('father_name', e.target.value)}
-                                        />
-                                    </div>
-                                    <div>
-                                        <InputLabel htmlFor="father_phone" value="No. Telepon / WhatsApp Ayah" />
-                                        <TextInput
-                                            id="father_phone"
-                                            type="text"
-                                            className="mt-1 block w-full text-xs font-mono"
-                                            placeholder="0812..."
-                                            value={form.data.father_phone}
-                                            onChange={(e) => form.setData('father_phone', e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
+                            <ParentPersonFields
+                                title="Data Ayah Kandung"
+                                idPrefix="father"
+                                accentClass="text-indigo-800"
+                                values={{
+                                    name: form.data.father_name,
+                                    phone: form.data.father_phone,
+                                    nik: form.data.father_nik,
+                                    birth_year: form.data.father_birth_year,
+                                    education: form.data.father_education,
+                                    occupation: form.data.father_occupation,
+                                    income: form.data.father_income,
+                                }}
+                                onChange={(field, val) => form.setData(`father_${field}` as any, val)}
+                            />
 
-                            {/* Ibu */}
-                            <div className="rounded-2xl border border-gray-200 bg-gray-50/50 p-4 space-y-3">
-                                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
-                                    Data Ibu Kandung
-                                </h4>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <InputLabel htmlFor="mother_name" value="Nama Ibu" />
-                                        <TextInput
-                                            id="mother_name"
-                                            type="text"
-                                            className="mt-1 block w-full text-xs"
-                                            placeholder="Nama lengkap ibu..."
-                                            value={form.data.mother_name}
-                                            onChange={(e) => form.setData('mother_name', e.target.value)}
-                                        />
-                                    </div>
-                                    <div>
-                                        <InputLabel htmlFor="mother_phone" value="No. Telepon / WhatsApp Ibu" />
-                                        <TextInput
-                                            id="mother_phone"
-                                            type="text"
-                                            className="mt-1 block w-full text-xs font-mono"
-                                            placeholder="0813..."
-                                            value={form.data.mother_phone}
-                                            onChange={(e) => form.setData('mother_phone', e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
+                            <ParentPersonFields
+                                title="Data Ibu Kandung"
+                                idPrefix="mother"
+                                accentClass="text-rose-800"
+                                values={{
+                                    name: form.data.mother_name,
+                                    phone: form.data.mother_phone,
+                                    nik: form.data.mother_nik,
+                                    birth_year: form.data.mother_birth_year,
+                                    education: form.data.mother_education,
+                                    occupation: form.data.mother_occupation,
+                                    income: form.data.mother_income,
+                                }}
+                                onChange={(field, val) => form.setData(`mother_${field}` as any, val)}
+                            />
 
-                            {/* Wali & Kontak Darurat */}
-                            <div className="rounded-2xl border border-amber-200 bg-amber-50/30 p-4 space-y-3">
+                            <ParentPersonFields
+                                title="Data Wali Siswa (Opsional)"
+                                idPrefix="guardian"
+                                accentClass="text-slate-700"
+                                values={{
+                                    name: form.data.guardian_name,
+                                    phone: form.data.guardian_phone,
+                                    nik: form.data.guardian_nik,
+                                    birth_year: form.data.guardian_birth_year,
+                                    education: form.data.guardian_education,
+                                    occupation: form.data.guardian_occupation,
+                                    income: form.data.guardian_income,
+                                }}
+                                onChange={(field, val) => form.setData(`guardian_${field}` as any, val)}
+                            />
+
+                            {/* Kontak Darurat */}
+                            <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
                                 <h4 className="font-bold text-amber-900 text-xs uppercase tracking-wider">
-                                    Wali & Kontak Darurat
+                                    Kontak Darurat
                                 </h4>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
@@ -684,6 +891,37 @@ export default function StudentFormModal({
                     {/* Step 4: Kesehatan & Khusus */}
                     {step === 4 && (
                         <div className="space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <InputLabel htmlFor="weight_kg" value="Berat Badan (kg)" />
+                                    <TextInput
+                                        id="weight_kg"
+                                        type="number"
+                                        step="0.1"
+                                        min={1}
+                                        max={300}
+                                        className="mt-1 block w-full text-xs"
+                                        placeholder="Contoh: 32.5"
+                                        value={form.data.weight_kg}
+                                        onChange={(e) => form.setData('weight_kg', e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <InputLabel htmlFor="height_cm" value="Tinggi Badan (cm)" />
+                                    <TextInput
+                                        id="height_cm"
+                                        type="number"
+                                        step="0.1"
+                                        min={30}
+                                        max={250}
+                                        className="mt-1 block w-full text-xs"
+                                        placeholder="Contoh: 135"
+                                        value={form.data.height_cm}
+                                        onChange={(e) => form.setData('height_cm', e.target.value)}
+                                    />
+                                </div>
+                            </div>
+
                             <div>
                                 <InputLabel
                                     htmlFor="medical_history"
@@ -707,7 +945,7 @@ export default function StudentFormModal({
                 </div>
 
                 {/* Footer Controls */}
-                <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50/80 px-6 py-4">
+                <div className="shrink-0 flex items-center justify-between border-t border-gray-100 bg-gray-50/80 px-5 py-3">
                     <div className="flex items-center gap-2">
                         {step > 1 && (
                             <SecondaryButton

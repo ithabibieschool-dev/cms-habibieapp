@@ -30,6 +30,35 @@ export function formatCurrency(amount: number | string | null | undefined): stri
 }
 
 /**
+ * Menggabungkan alamat jalan dengan wilayah administratif Indonesia (dusun, kelurahan, kecamatan, kab/kota, propinsi, kode pos).
+ */
+export function formatFullAddress(data: {
+    address?: string | null;
+    hamlet?: string | null;
+    village_name?: string | null;
+    district_name?: string | null;
+    regency_name?: string | null;
+    province_name?: string | null;
+    postal_code?: string | null;
+}): string {
+    const parts = [
+        data.address,
+        data.hamlet ? `Dusun/Lingk. ${data.hamlet}` : null,
+        data.village_name ? `Kel./Desa ${data.village_name}` : null,
+        data.district_name ? `Kec. ${data.district_name}` : null,
+        data.regency_name,
+        data.province_name,
+    ].filter((part): part is string => Boolean(part && part.trim()));
+
+    const joined = parts.join(', ');
+    if (!joined) {
+        return data.postal_code ? `Kode Pos ${data.postal_code}` : '';
+    }
+
+    return data.postal_code ? `${joined} (${data.postal_code})` : joined;
+}
+
+/**
  * Memformat string tanggal ISO atau objek Date menjadi format tanggal Bahasa Indonesia.
  *
  * @param dateStr String tanggal (YYYY-MM-DD / ISO) atau objek Date
