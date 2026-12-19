@@ -12,6 +12,7 @@ import {
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
 import StudentDetailModal from './Partials/StudentDetailModal';
+import StudentExcelSyncModal from './Partials/StudentExcelSyncModal';
 import StudentFilterToolbar from './Partials/StudentFilterToolbar';
 import StudentFormModal from './Partials/StudentFormModal';
 import StudentStatsCards from './Partials/StudentStatsCards';
@@ -62,6 +63,7 @@ export default function StudentIndex({
     // Modals
     const [showFormModal, setShowFormModal] = useState(false);
     const [showDetailModal, setShowDetailModal] = useState(false);
+    const [showExcelModal, setShowExcelModal] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [viewingStudent, setViewingStudent] = useState<Student | null>(null);
 
@@ -179,6 +181,15 @@ export default function StudentIndex({
                                 </svg>
                                 Kartu Pelajar
                             </Link>
+
+                            {/* Sync Excel */}
+                            <button
+                                type="button"
+                                onClick={() => setShowExcelModal(true)}
+                                className="inline-flex items-center px-3 py-2 border border-emerald-300 rounded-xl shadow-2xs text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition"
+                            >
+                                📊 Sync Excel
+                            </button>
 
                             {/* Tambah Siswa */}
                             <PrimaryButton type="button" onClick={openCreateModal} className="text-xs">
@@ -733,6 +744,12 @@ export default function StudentIndex({
                     setShowFormModal(false);
                     setEditingStudent(null);
                 }}
+            />
+
+            {/* Modal Sinkronisasi Excel */}
+            <StudentExcelSyncModal
+                show={showExcelModal}
+                onClose={() => setShowExcelModal(false)}
             />
         </AuthenticatedLayout>
     );

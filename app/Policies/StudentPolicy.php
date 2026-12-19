@@ -9,6 +9,24 @@ use App\Models\User;
 class StudentPolicy
 {
     /**
+     * Determine whether the user can view any student records.
+     */
+    public function viewAny(User $user): bool
+    {
+        return $user->hasAnyPermission(['students.view', 'students.manage', 'academic.manage'])
+            || $user->hasAnyRole(['Superadmin', 'Admin']);
+    }
+
+    /**
+     * Determine whether the user can create student records.
+     */
+    public function create(User $user): bool
+    {
+        return $user->hasAnyPermission(['students.manage', 'academic.manage'])
+            || $user->hasAnyRole(['Superadmin', 'Admin']);
+    }
+
+    /**
      * Determine whether the user can view the student's academic/portal data.
      */
     public function view(User $user, Student $student): bool

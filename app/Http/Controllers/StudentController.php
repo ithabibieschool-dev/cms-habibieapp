@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportStudentExcelRequest;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\StoreStudentSubjectEnrollmentRequest;
 use App\Http\Requests\UpdateStudentRequest;
@@ -17,6 +18,7 @@ use App\Models\TrialClass;
 use App\Models\TrialClassOffer;
 use App\Services\ReportCardService;
 use App\Services\StudentCardService;
+use App\Services\StudentExcelSyncService;
 use App\Services\StudentService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -686,6 +688,11 @@ class StudentController extends Controller
 
         $this->studentService->deleteStudent($student);
 
+        $previousUrl = url()->previous();
+        if ($previousUrl && ! preg_match('#/students/\d+($|\?)#', $previousUrl)) {
+            return redirect()->back()->with('success', 'Data siswa berhasil dihapus.');
+        }
+
         return redirect()->route('students.index')->with('success', 'Data siswa berhasil dihapus.');
     }
 
@@ -717,5 +724,62 @@ class StudentController extends Controller
         $enrollment->delete();
 
         return back()->with('success', 'Pengecualian mata pelajaran siswa dihapus dan dikembalikan ke default kelas.');
+    }
+
+    /**
+     * Unduh template Excel (.xlsx) Buku Induk Siswa (kosong dengan contoh atau berisi data siswa eksisting).
+     */
+    public function downloadExcelTemplate(Request $request, StudentExcelSyncService $excelSyncService)
+    {
+        $this->authorize('viewAny', Student::class);
+
+        $withExisting = $request->query('mode') === 'export';
+        $filePath = $excelSyncService->generateTemplateXlsx($withExisting);
+        $fileName = $withExisting
+            ? 'data-buku-induk-siswa-' . now()->format('Y-m-d') . '.xlsx'
+            : 'template-buku-induk-siswa.xlsx';
+
+        return response()->download($filePath, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Preview isi file Excel (.xlsx / .csv) sebelum disimpan ke database.
+     */
+    public function previewExcel(ImportStudentExcelRequest $request, StudentExcelSyncService $excelSyncService): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('create', Student::class);
+
+        $preview = $excelSyncService->previewImport(
+            $request->file('file'),
+            (string) $request->input('match_by', 'auto')
+        );
+
+        return response()->json($preview);
+    }
+
+    /**
+     * Upload & sinkronisasi data Buku Induk Siswa dari file Excel (.xlsx / .csv).
+     */
+    public function syncExcel(ImportStudentExcelRequest $request, StudentExcelSyncService $excelSyncService): RedirectResponse
+    {
+        $this->authorize('create', Student::class);
+
+        $result = $excelSyncService->importAndSync(
+            $request->file('file'),
+            (string) $request->input('match_by', 'auto')
+        );
+
+        if (! empty($result['errors']) && $result['created'] === 0 && $result['updated'] === 0) {
+            return back()->withErrors(['file' => implode(' ', $result['errors'])]);
+        }
+
+        $message = "Sinkronisasi Excel selesai: {$result['created']} siswa baru ditambahkan, {$result['updated']} siswa diperbarui, {$result['skipped']} baris dilewati.";
+        if (! empty($result['errors'])) {
+            $message .= ' Catatan: ' . implode(' | ', array_slice($result['errors'], 0, 3));
+        }
+
+        return back()->with('success', $message);
     }
 }

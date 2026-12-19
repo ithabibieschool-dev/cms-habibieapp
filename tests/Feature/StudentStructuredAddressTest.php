@@ -186,4 +186,21 @@ class StudentStructuredAddressTest extends TestCase
             'postal_code' => '50277',
         ]);
     }
+
+    public function test_deleting_student_from_paginated_index_preserves_current_page(): void
+    {
+        $student = Student::create([
+            'name' => 'Siswa Halaman Dua',
+            'gender' => 'L',
+            'learning_type' => 'reguler',
+            'status' => 'belum_ada_kelas',
+        ]);
+
+        $response = $this->actingAs($this->staffUser)
+            ->from(route('students.index', ['page' => 2, 'status' => 'belum_ada_kelas']))
+            ->delete(route('students.destroy', $student));
+
+        $response->assertRedirect(route('students.index', ['page' => 2, 'status' => 'belum_ada_kelas']));
+        $this->assertDatabaseMissing('students', ['id' => $student->id]);
+    }
 }

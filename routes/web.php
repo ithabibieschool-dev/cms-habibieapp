@@ -283,6 +283,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/student-cards/{student}/print', [\App\Http\Controllers\StudentCardController::class, 'printSingle'])->name('student-cards.print-single');
     });
     Route::middleware('permission:students.manage')->group(function () {
+        Route::get('/students/import/template', [\App\Http\Controllers\StudentController::class, 'downloadExcelTemplate'])->name('students.import.template');
+        Route::post('/students/import/preview', [\App\Http\Controllers\StudentController::class, 'previewExcel'])->name('students.import.preview');
+        Route::post('/students/import/sync', [\App\Http\Controllers\StudentController::class, 'syncExcel'])->name('students.import.sync');
         Route::resource('students', \App\Http\Controllers\StudentController::class)->only(['store', 'update', 'destroy']);
         Route::get('/students/{student}/mastery-progress', [\App\Http\Controllers\StudentMasteryProgressController::class, 'show'])->name('students.mastery-progress.show');
         Route::post('/students/{student}/mastery-progress', [\App\Http\Controllers\StudentMasteryProgressController::class, 'update'])->name('students.mastery-progress.update');
