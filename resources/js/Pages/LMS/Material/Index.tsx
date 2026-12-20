@@ -18,7 +18,12 @@ import {
 } from '@/types';
 import { can } from '@/Utils/authorization';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { FormEventHandler, useState } from 'react';
+import { FormEventHandler, useEffect, useState } from 'react';
+import LkpdTab, {
+    LearningLkpdItem,
+    LkpdScheduleOption,
+    LkpdSubjectOption,
+} from './Partials/LkpdTab';
 
 interface Props {
     materials: PaginatedData<LearningMaterialItem>;
@@ -33,6 +38,16 @@ interface Props {
         grade_level_id?: string;
         school_class_id?: string;
     };
+    activeTab?: string;
+    lkpds?: PaginatedData<LearningLkpdItem>;
+    lkpdSubjects?: LkpdSubjectOption[];
+    teacherSchedules?: LkpdScheduleOption[];
+    lkpdFilters?: {
+        lkpd_search?: string;
+        lkpd_subject_id?: string;
+        lkpd_schedule_id?: string;
+        lkpd_date?: string;
+    };
 }
 
 export default function LearningMaterialIndex({
@@ -42,12 +57,24 @@ export default function LearningMaterialIndex({
     gradeLevels = [],
     classes = [],
     filters = {},
+    activeTab = 'materials',
+    lkpds,
+    lkpdSubjects = [],
+    teacherSchedules = [],
+    lkpdFilters = {},
 }: Props) {
     const { flash, auth, activeTemplate } = usePage<PageProps>().props;
     const isFm27 = activeTemplate?.slug === 'fm27' || activeTemplate?.layout_shell === 'dual-topbar-widescreen';
     const user = auth?.user;
     const canManage = can(user, 'lms.materials.manage');
     const [dismissFlash, setDismissFlash] = useState(false);
+    const [currentTab, setCurrentTab] = useState<'materials' | 'lkpd'>(
+        activeTab === 'lkpd' ? 'lkpd' : 'materials'
+    );
+
+    useEffect(() => {
+        setCurrentTab(activeTab === 'lkpd' ? 'lkpd' : 'materials');
+    }, [activeTab]);
 
     // Filter states
     const [search, setSearch] = useState(filters?.search || '');
@@ -276,6 +303,55 @@ export default function LearningMaterialIndex({
                     </div>
                 )}
 
+                {/* Tab Switcher: Materi Ajar vs LKPD Guru */}
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+                    <button
+                        type="button"
+                        onClick={() => setCurrentTab('materials')}
+                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition inline-flex items-center gap-2 ${
+                            currentTab === 'materials'
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                        }`}
+                    >
+                        <span>📚</span>
+                        <span>Materi Pembelajaran</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setCurrentTab('lkpd')}
+                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition inline-flex items-center gap-2 ${
+                            currentTab === 'lkpd'
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                        }`}
+                    >
+                        <span>📝</span>
+                        <span>LKPD Guru (Upload &amp; Cetak)</span>
+                        {lkpds && (
+                            <span
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                    currentTab === 'lkpd'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-indigo-50 text-indigo-700'
+                                }`}
+                            >
+                                {lkpds.total}
+                            </span>
+                        )}
+                    </button>
+                </div>
+
+                {currentTab === 'lkpd' && lkpds ? (
+                    <LkpdTab
+                        lkpds={lkpds}
+                        lkpdSubjects={lkpdSubjects}
+                        teacherSchedules={teacherSchedules}
+                        lkpdFilters={lkpdFilters}
+                        canManage={canManage}
+                    />
+                ) : (
+                <>
                 {/* Statistik Ringkas */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
                     <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
@@ -517,6 +593,8 @@ export default function LearningMaterialIndex({
                             ))}
                         </div>
                     </div>
+                )}
+                </>
                 )}
             </div>
 

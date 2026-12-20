@@ -62,6 +62,11 @@ export interface SystemSettings {
     school_principal_nip?: string | null;
     school_logo?: string | null;
     school_logo_url?: string | null;
+    school_favicon?: string | null;
+    school_favicon_url?: string | null;
+    app_title?: string | null;
+    app_header_title?: string | null;
+    app_header_subtitle?: string | null;
     ui_theme?: 'modern' | 'fm27' | string;
     feature_lms: boolean;
     feature_homeschooling: boolean;

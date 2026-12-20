@@ -13,6 +13,8 @@ const LazyCustomHtmlShellLayout = React.lazy(() => import('@/Layouts/CustomHtmlS
 interface SidebarContentProps {
     user: User;
     schoolName: string;
+    headerTitle: string;
+    headerSubtitle: string;
     schoolLogoUrl?: string | null;
     setMobileOpen: React.Dispatch<React.SetStateAction<boolean>>;
     setIsPaletteOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -36,6 +38,8 @@ interface SidebarContentProps {
 const SidebarContent = React.memo(function SidebarContent({
     user,
     schoolName,
+    headerTitle,
+    headerSubtitle,
     schoolLogoUrl,
     setMobileOpen,
     setIsPaletteOpen,
@@ -130,12 +134,12 @@ const SidebarContent = React.memo(function SidebarContent({
                     )}
                     <div className="flex flex-col min-w-0">
                         <span className="font-extrabold text-sm tracking-tight text-ink-main group-hover:text-brand-primary transition truncate max-w-[150px]">
-                            {schoolName}
+                            {headerTitle}
                         </span>
                         <div className="flex items-center gap-1.5">
                             <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase truncate">
-                                SIS & LMS Terpadu
+                                {headerSubtitle}
                             </span>
                         </div>
                     </div>
@@ -686,6 +690,8 @@ export default function AuthenticatedLayout({
     const { auth, systemSettings, activeTemplate } = usePage<PageProps>().props;
     const user = auth.user;
     const schoolName = systemSettings?.school_name || 'Sekolah Terpadu';
+    const headerTitle = systemSettings?.app_header_title?.trim() || schoolName;
+    const headerSubtitle = systemSettings?.app_header_subtitle?.trim() || 'SIS & LMS Terpadu';
     const schoolLogoUrl = systemSettings?.school_logo_url;
 
     // Dynamic Stylesheet Injector & Body Class Scoping: Hanya memuat file CSS milik 1 template tambahan yang sedang aktif
@@ -849,6 +855,8 @@ export default function AuthenticatedLayout({
     const sidebarProps: SidebarContentProps = {
         user,
         schoolName,
+        headerTitle,
+        headerSubtitle,
         schoolLogoUrl,
         setMobileOpen,
         setIsPaletteOpen,

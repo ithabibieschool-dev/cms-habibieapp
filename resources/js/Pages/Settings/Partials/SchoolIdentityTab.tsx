@@ -11,9 +11,12 @@ interface Props {
 
 export default function SchoolIdentityTab({ settings }: Props) {
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const faviconInputRef = useRef<HTMLInputElement>(null);
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
+    const [faviconPreview, setFaviconPreview] = useState<string | null>(null);
 
     const currentLogoUrl = settings.school_logo_url || (settings.school_logo ? `/storage/${settings.school_logo}` : null);
+    const currentFaviconUrl = settings.school_favicon_url || (settings.school_favicon ? `/storage/${settings.school_favicon}` : null);
 
     const form = useForm<{
         _method: string;
@@ -27,6 +30,11 @@ export default function SchoolIdentityTab({ settings }: Props) {
         ui_theme: string;
         school_logo: File | null;
         remove_logo: boolean;
+        school_favicon: File | null;
+        remove_favicon: boolean;
+        app_title: string;
+        app_header_title: string;
+        app_header_subtitle: string;
     }>({
         _method: 'put',
         school_name: settings.school_name || '',
@@ -39,6 +47,11 @@ export default function SchoolIdentityTab({ settings }: Props) {
         ui_theme: settings.ui_theme || 'modern',
         school_logo: null,
         remove_logo: false,
+        school_favicon: null,
+        remove_favicon: false,
+        app_title: settings.app_title || 'HS-Apps',
+        app_header_title: settings.app_header_title || '',
+        app_header_subtitle: settings.app_header_subtitle || 'SIS & LMS Terpadu',
     });
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,6 +82,34 @@ export default function SchoolIdentityTab({ settings }: Props) {
         }
     };
 
+    const handleFaviconChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            form.setData((data) => ({
+                ...data,
+                school_favicon: file,
+                remove_favicon: false,
+            }));
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setFaviconPreview(event.target?.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleRemoveFavicon = () => {
+        if (confirm('Apakah Anda yakin ingin menghapus favicon aplikasi saat ini?')) {
+            form.setData((data) => ({
+                ...data,
+                school_favicon: null,
+                remove_favicon: true,
+            }));
+            setFaviconPreview(null);
+            if (faviconInputRef.current) faviconInputRef.current.value = '';
+        }
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         form.post(route('settings.update'), {
@@ -76,7 +117,9 @@ export default function SchoolIdentityTab({ settings }: Props) {
             forceFormData: true,
             onSuccess: () => {
                 setLogoPreview(null);
+                setFaviconPreview(null);
                 if (fileInputRef.current) fileInputRef.current.value = '';
+                if (faviconInputRef.current) faviconInputRef.current.value = '';
             },
         });
     };
@@ -264,6 +307,150 @@ export default function SchoolIdentityTab({ settings }: Props) {
                     </div>
                 </div>
 
+                {/* 2B. BRANDING APLIKASI (FAVICON, APP TITLE & HEADER) */}
+                <div className="pt-4 border-t border-slate-100 space-y-4">
+                    <div>
+                        <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                            Branding Aplikasi (Favicon, App Title & Header)
+                        </h4>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                            Atur ikon tab browser (favicon), judul tab aplikasi, serta teks judul dan subjudul pada header/sidebar.
+                        </p>
+                    </div>
+
+                    <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4">
+                        <label className="block text-xs font-bold text-slate-900 mb-2 uppercase tracking-wider">
+                            Favicon Browser
+                        </label>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                            <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-slate-300 bg-white flex items-center justify-center p-2 shadow-2xs relative shrink-0">
+                                {faviconPreview ? (
+                                    <img
+                                        src={faviconPreview}
+                                        alt="Preview Favicon"
+                                        className="w-8 h-8 object-contain"
+                                    />
+                                ) : !form.data.remove_favicon && currentFaviconUrl ? (
+                                    <img
+                                        src={currentFaviconUrl}
+                                        alt="Favicon Aplikasi"
+                                        className="w-8 h-8 object-contain"
+                                    />
+                                ) : (
+                                    <span className="text-[10px] text-slate-400 text-center leading-tight">
+                                        Default
+                                    </span>
+                                )}
+                                {faviconPreview && (
+                                    <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-bold">
+                                        Baru
+                                    </span>
+                                )}
+                                {form.data.remove_favicon && (
+                                    <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold">
+                                        Dihapus
+                                    </span>
+                                )}
+                            </div>
+
+                            <div className="space-y-2 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <input
+                                        type="file"
+                                        ref={faviconInputRef}
+                                        accept="image/x-icon,image/vnd.microsoft.icon,image/png,image/svg+xml,image/webp,image/jpeg"
+                                        onChange={handleFaviconChange}
+                                        className="hidden"
+                                        id="school-favicon-input"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => faviconInputRef.current?.click()}
+                                        className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition flex items-center gap-1.5"
+                                    >
+                                        <svg className="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                        </svg>
+                                        <span>Pilih File Favicon</span>
+                                    </button>
+
+                                    {((currentFaviconUrl && !form.data.remove_favicon) || faviconPreview) && (
+                                        <button
+                                            type="button"
+                                            onClick={handleRemoveFavicon}
+                                            className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition"
+                                        >
+                                            Hapus Favicon
+                                        </button>
+                                    )}
+
+                                    {faviconPreview && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setFaviconPreview(null);
+                                                form.setData('school_favicon', null);
+                                                if (faviconInputRef.current) faviconInputRef.current.value = '';
+                                            }}
+                                            className="px-2.5 py-2 text-slate-500 hover:text-slate-700 text-xs transition"
+                                        >
+                                            Batal Pilihan
+                                        </button>
+                                    )}
+                                </div>
+                                <InputError message={form.errors.school_favicon} />
+                                <p className="text-[11px] text-slate-500">
+                                    Format didukung: <strong>ICO, PNG, SVG, WEBP, JPG</strong> (Maks. 1 MB). Disarankan ukuran persegi 32x32 px atau 64x64 px.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <InputLabel htmlFor="app_title" value="App Title (Judul Tab Browser)" />
+                            <TextInput
+                                id="app_title"
+                                type="text"
+                                className="mt-1 block w-full text-xs font-medium"
+                                value={form.data.app_title}
+                                onChange={(e) => form.setData('app_title', e.target.value)}
+                                placeholder="HS-Apps"
+                            />
+                            <p className="text-[11px] text-slate-400 mt-1">Contoh hasil: Dashboard - {form.data.app_title || 'HS-Apps'}</p>
+                            <InputError message={form.errors.app_title} className="mt-1" />
+                        </div>
+
+                        <div>
+                            <InputLabel htmlFor="app_header_title" value="Judul Header Aplikasi" />
+                            <TextInput
+                                id="app_header_title"
+                                type="text"
+                                className="mt-1 block w-full text-xs font-medium"
+                                value={form.data.app_header_title}
+                                onChange={(e) => form.setData('app_header_title', e.target.value)}
+                                placeholder={form.data.school_name || 'Nama Sekolah'}
+                            />
+                            <p className="text-[11px] text-slate-400 mt-1">Kosongkan untuk memakai Nama Resmi Sekolah</p>
+                            <InputError message={form.errors.app_header_title} className="mt-1" />
+                        </div>
+
+                        <div>
+                            <InputLabel htmlFor="app_header_subtitle" value="Subjudul Header Sidebar" />
+                            <TextInput
+                                id="app_header_subtitle"
+                                type="text"
+                                className="mt-1 block w-full text-xs font-medium"
+                                value={form.data.app_header_subtitle}
+                                onChange={(e) => form.setData('app_header_subtitle', e.target.value)}
+                                placeholder="SIS & LMS Terpadu"
+                            />
+                            <p className="text-[11px] text-slate-400 mt-1">Teks kecil di bawah judul header sidebar</p>
+                            <InputError message={form.errors.app_header_subtitle} className="mt-1" />
+                        </div>
+                    </div>
+                </div>
+
                 {/* 3. PARAMETER KEHADIRAN OPERASIONAL */}
                 <div className="pt-4 border-t border-slate-100">
                     <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
@@ -302,6 +489,14 @@ export default function SchoolIdentityTab({ settings }: Props) {
                 </div>
 
                 <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    {form.recentlySuccessful && (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Tersimpan
+                        </span>
+                    )}
                     <button
                         type="submit"
                         disabled={form.processing}

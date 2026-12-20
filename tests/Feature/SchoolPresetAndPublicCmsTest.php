@@ -165,6 +165,52 @@ class SchoolPresetAndPublicCmsTest extends TestCase
         Storage::disk('public')->assertMissing($savedLogo);
     }
 
+    public function test_admin_can_update_favicon_app_title_and_header_settings(): void
+    {
+        Storage::fake('public');
+
+        $favicon = UploadedFile::fake()->image('favicon.png', 64, 64);
+
+        $response = $this->actingAs($this->adminUser)->put(route('settings.update'), [
+            'school_name' => 'SMA Teladan Mandiri',
+            'school_favicon' => $favicon,
+            'app_title' => 'HS-Apps Portal',
+            'app_header_title' => 'Habibie School',
+            'app_header_subtitle' => 'Sistem Akademik Terpadu',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $settingService = app(\App\Services\SettingService::class);
+        $settingService->clearCache();
+
+        $savedFavicon = $settingService->get('school_favicon');
+        $this->assertNotNull($savedFavicon);
+        Storage::disk('public')->assertExists($savedFavicon);
+        $this->assertEquals('HS-Apps Portal', $settingService->get('app_title'));
+        $this->assertEquals('Habibie School', $settingService->get('app_header_title'));
+        $this->assertEquals('Sistem Akademik Terpadu', $settingService->get('app_header_subtitle'));
+        $this->assertEquals('/storage/' . $savedFavicon, $settingService->get('school_favicon_url'));
+
+        // Pastikan blade awal juga merender app_title & favicon
+        $dashboardResponse = $this->actingAs($this->adminUser)->get(route('dashboard'));
+        $dashboardResponse->assertOk();
+        $dashboardResponse->assertSee('HS-Apps Portal');
+        $dashboardResponse->assertSee('/storage/' . $savedFavicon);
+
+        // Hapus favicon
+        $removeResponse = $this->actingAs($this->adminUser)->put(route('settings.update'), [
+            'school_name' => 'SMA Teladan Mandiri',
+            'remove_favicon' => true,
+        ]);
+
+        $removeResponse->assertRedirect();
+        $settingService->clearCache();
+        $this->assertNull($settingService->get('school_favicon'));
+        Storage::disk('public')->assertMissing($savedFavicon);
+    }
+
     protected function createTemplateZipFile(string $filename, array $files): UploadedFile
     {
         $tempPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('tpl_') . '_' . $filename;

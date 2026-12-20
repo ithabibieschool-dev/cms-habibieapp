@@ -49,19 +49,33 @@ export default function SettingsIndex({
     installedTemplates = [],
     activeTab = 'general',
 }: SettingsIndexProps) {
-    const { activeTemplate } = usePage<PageProps>().props;
+    const { activeTemplate, flash } = usePage<PageProps>().props;
     const isFm27 = activeTemplate?.slug === 'fm27' || activeTemplate?.layout_shell === 'dual-topbar-widescreen';
     const validTabs = ['general', 'templates', 'preset', 'cms', 'features'] as const;
     const initialTab = validTabs.includes(activeTab as any)
         ? (activeTab as 'general' | 'templates' | 'preset' | 'cms' | 'features')
         : 'general';
     const [currentNavTab, setCurrentNavTab] = useState<'general' | 'templates' | 'preset' | 'cms' | 'features'>(initialTab);
+    const [visibleFlash, setVisibleFlash] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     useEffect(() => {
         if (validTabs.includes(activeTab as any)) {
             setCurrentNavTab(activeTab as 'general' | 'templates' | 'preset' | 'cms' | 'features');
         }
     }, [activeTab]);
+
+    useEffect(() => {
+        if (flash?.success) {
+            setVisibleFlash({ type: 'success', message: flash.success });
+            const timer = setTimeout(() => setVisibleFlash(null), 5000);
+            return () => clearTimeout(timer);
+        }
+        if (flash?.error) {
+            setVisibleFlash({ type: 'error', message: flash.error });
+            const timer = setTimeout(() => setVisibleFlash(null), 7000);
+            return () => clearTimeout(timer);
+        }
+    }, [flash?.success, flash?.error]);
 
     return (
         <AuthenticatedLayout
@@ -148,7 +162,40 @@ export default function SettingsIndex({
                     </button>
                 </div>
 
-                <div className={isFm27 ? 'flex-1 min-h-0 overflow-y-auto pr-0.5' : ''}>
+                <div className={isFm27 ? 'flex-1 min-h-0 overflow-y-auto pr-0.5 space-y-3' : 'space-y-4'}>
+                {visibleFlash && (
+                    <div
+                        role="alert"
+                        className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-semibold shadow-xs transition ${
+                            visibleFlash.type === 'success'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                : 'border-rose-200 bg-rose-50 text-rose-800'
+                        }`}
+                    >
+                        <div className="flex items-center gap-2">
+                            {visibleFlash.type === 'success' ? (
+                                <svg className="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                                </svg>
+                            ) : (
+                                <svg className="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            )}
+                            <span>{visibleFlash.message}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setVisibleFlash(null)}
+                            className="text-current opacity-60 hover:opacity-100 p-0.5 rounded"
+                            aria-label="Tutup notifikasi"
+                        >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                )}
                 {/* TAB 1: IDENTITAS & LOGO SEKOLAH */}
                 {currentNavTab === 'general' && <SchoolIdentityTab settings={settings} />}
 

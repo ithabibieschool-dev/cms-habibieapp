@@ -136,6 +136,80 @@ export default function Dashboard({
         }).format(amount);
     };
 
+    const roleMeta: Record<DashboardRoleView, { buttonLabel: string; title: string; subtitle: string }> = {
+        Leader: {
+            buttonLabel: '👑 Leader',
+            title: 'Dasbor Eksekutif Leader (Helicopter View)',
+            subtitle: 'Ringkasan arus kas, kapasitas CRM, dan persetujuan strategis lintas kampus',
+        },
+        'Divisi IT': {
+            buttonLabel: '🖥️ Divisi IT',
+            title: 'Dasbor Telemetri & Infrastruktur IT',
+            subtitle: 'Pemantauan master data, matriks RBAC, backup database, dan audit trail',
+        },
+        Admin: {
+            buttonLabel: '🏢 Admin',
+            title: 'Dasbor Kendali Administrator',
+            subtitle: `Pusat kendali operasional, finansial, dan audit sistem ${schoolName}`,
+        },
+        'Kepala TU': {
+            buttonLabel: '📋 Kepala TU',
+            title: 'Dasbor Tata Usaha (Kepala TU)',
+            subtitle: 'Pengelolaan terpadu Finance, Siswa, SDM, Akademik, Persuratan & Layanan Orang Tua',
+        },
+        'Wakil Kepala Sekolah': {
+            buttonLabel: '🧭 Wakasek',
+            title: 'Dasbor Koordinator Tim Guru (Wakasek)',
+            subtitle: 'Orkestrasi tim guru, beban ajar, kurikulum, dan tinjauan HS Planning',
+        },
+        'Tata Kelola Non-Keuangan': {
+            buttonLabel: '🗂️ Non-Keuangan',
+            title: 'Dasbor Tata Kelola Non-Keuangan',
+            subtitle: 'Pengelolaan kesiswaan, akademik, SDM, presensi, dan administrasi persuratan',
+        },
+        'Tata Kelola Keuangan': {
+            buttonLabel: '💳 Keuangan',
+            title: 'Dasbor Tata Kelola Keuangan',
+            subtitle: 'Pengelolaan tagihan SPP, kas masuk/keluar, penggajian, dan laporan keuangan',
+        },
+        Guru: {
+            buttonLabel: '👨‍🏫 Guru',
+            title: 'Dasbor Akademik & Mengajar Guru',
+            subtitle: 'Manajemen materi ajar, nilai siswa, bimbingan, dan rombel binaan',
+        },
+        'Guru Support': {
+            buttonLabel: '🤝 Guru Support',
+            title: 'Dasbor Guru Support & Pendampingan',
+            subtitle: 'Pendampingan belajar individual, IEP, dan catatan observasi harian',
+        },
+        'Mitra Les': {
+            buttonLabel: '🎯 Mitra Les',
+            title: 'Portal Mitra Les & Ekstrakurikuler',
+            subtitle: 'Jadwal kelas mitra, presensi latihan, dan progres keterampilan siswa',
+        },
+        Karyawan: {
+            buttonLabel: '💼 Karyawan',
+            title: 'Dasbor Operasional & Staf',
+            subtitle: 'Presensi harian, administrasi kantor, dan layanan operasional sekolah',
+        },
+        'Orang Tua': {
+            buttonLabel: '👨‍👩‍👧 Orang Tua',
+            title: 'Portal Pemantauan Orang Tua / Wali',
+            subtitle: 'Pantau perkembangan belajar, absensi, portofolio, dan tagihan SPP anak',
+        },
+        Siswa: {
+            buttonLabel: '🎓 Siswa',
+            title: 'Dasbor Belajar Siswa',
+            subtitle: 'Akses materi pembelajaran mandiri, tugas aktif, dan portofolio karya',
+        },
+    };
+
+    const switcherRoles: DashboardRoleView[] = (
+        Array.isArray(availableRoles) && availableRoles.length > 0
+            ? availableRoles.filter((r): r is DashboardRoleView => r in roleKeyMap)
+            : (Object.keys(roleKeyMap) as DashboardRoleView[])
+    );
+
     const roleSwitcherNode = isSuperadminUser ? (
         <div
             className={
@@ -159,23 +233,7 @@ export default function Dashboard({
                 </span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                    [
-                        'Leader',
-                        'Divisi IT',
-                        'Admin',
-                        'Kepala TU',
-                        'Wakil Kepala Sekolah',
-                        'Tata Kelola Non-Keuangan',
-                        'Tata Kelola Keuangan',
-                        'Guru',
-                        'Guru Support',
-                        'Mitra Les',
-                        'Karyawan',
-                        'Orang Tua',
-                        'Siswa',
-                    ] as const
-                ).map((role) => {
+                {switcherRoles.map((role) => {
                     const isCurrent = activeRoleView === role;
                     const isCurrentLoading = isCurrent && isLoadingRole;
                     return (
@@ -204,11 +262,7 @@ export default function Dashboard({
                                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
                             )}
-                            {role === 'Admin' && '🏢 Admin'}
-                            {role === 'Guru' && '👨‍🏫 Guru'}
-                            {role === 'Karyawan' && '💼 Karyawan'}
-                            {role === 'Orang Tua' && '👨‍👩‍👧 Orang Tua'}
-                            {role === 'Siswa' && '🎓 Siswa'}
+                            {roleMeta[role]?.buttonLabel ?? role}
                         </button>
                     );
                 })}
@@ -224,34 +278,14 @@ export default function Dashboard({
                         <div>
                             <div className="flex items-center gap-2">
                                 <h2 className="text-xl sm:text-2xl font-bold leading-tight text-ink-main">
-                                    {activeRoleView === 'Leader' && 'Dasbor Eksekutif Leader (Helicopter View)'}
-                                    {activeRoleView === 'Divisi IT' && 'Dasbor Telemetri & Infrastruktur IT'}
-                                    {activeRoleView === 'Admin' && 'Dasbor Kendali Administrator'}
-                                    {activeRoleView === 'Kepala TU' && 'Dasbor Tata Usaha (Kepala TU)'}
-                                    {activeRoleView === 'Wakil Kepala Sekolah' && 'Dasbor Koordinator Tim Guru (Wakasek)'}
-                                    {activeRoleView === 'Guru' && 'Dasbor Akademik & Mengajar Guru'}
-                                    {activeRoleView === 'Guru Support' && 'Dasbor Guru Support & Pendampingan'}
-                                    {activeRoleView === 'Mitra Les' && 'Portal Mitra Les & Ekstrakurikuler'}
-                                    {activeRoleView === 'Karyawan' && 'Dasbor Operasional & Staf'}
-                                    {activeRoleView === 'Orang Tua' && 'Portal Pemantauan Orang Tua / Wali'}
-                                    {activeRoleView === 'Siswa' && 'Dasbor Belajar Siswa'}
+                                    {roleMeta[activeRoleView]?.title ?? `Dasbor ${activeRoleView}`}
                                 </h2>
                                 <span className="rounded-xl bg-brand-light px-2.5 py-1 text-xs font-semibold text-brand-primary border border-brand-sky">
                                     Mode: {activeRoleView}
                                 </span>
                             </div>
                             <p className="mt-1 text-xs sm:text-sm text-ink-muted">
-                                {activeRoleView === 'Leader' && `Ringkasan arus kas, kapasitas CRM, dan persetujuan strategis lintas kampus`}
-                                {activeRoleView === 'Divisi IT' && `Pemantauan master data, matriks RBAC, backup database, dan audit trail`}
-                                {activeRoleView === 'Admin' && `Pusat kendali operasional, finansial, dan audit sistem ${schoolName}`}
-                                {activeRoleView === 'Kepala TU' && `Pengelolaan terpadu Finance, Siswa, SDM, Akademik, Persuratan & Layanan Orang Tua`}
-                                {activeRoleView === 'Wakil Kepala Sekolah' && `Orkestrasi tim guru, beban ajar, kurikulum, dan tinjauan HS Planning`}
-                                {activeRoleView === 'Guru' && `Manajemen materi ajar, nilai siswa, bimbingan, dan rombel binaan`}
-                                {activeRoleView === 'Guru Support' && `Pendampingan belajar individual, IEP, dan catatan observasi harian`}
-                                {activeRoleView === 'Mitra Les' && `Jadwal kelas mitra, presensi latihan, dan progres keterampilan siswa`}
-                                {activeRoleView === 'Karyawan' && `Presensi harian, administrasi kantor, dan layanan operasional sekolah`}
-                                {activeRoleView === 'Orang Tua' && `Pantau perkembangan belajar, absensi, portofolio, dan tagihan SPP anak`}
-                                {activeRoleView === 'Siswa' && `Akses materi pembelajaran mandiri, tugas aktif, dan portofolio karya`}
+                                {roleMeta[activeRoleView]?.subtitle ?? `Tampilan dasbor untuk peran ${activeRoleView}`}
                             </p>
                         </div>
 

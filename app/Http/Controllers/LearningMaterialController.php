@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLearningMaterialRequest;
 use App\Http\Requests\UpdateLearningMaterialRequest;
+use App\Models\Employee;
 use App\Models\GradeLevel;
+use App\Models\LearningLkpd;
 use App\Models\LearningMaterial;
+use App\Models\Schedule;
 use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Services\LearningMaterialService;
@@ -43,6 +46,90 @@ class LearningMaterialController extends Controller
         $gradeLevels = GradeLevel::orderBy('level_number')->get(['id', 'name', 'level_number']);
         $classes = SchoolClass::with('gradeLevel')->orderBy('name')->get(['id', 'name', 'grade_level_id']);
 
+        // Data LKPD Guru (berdasarkan mata pelajaran, materi, modul, dan jadwal)
+        $user = $request->user();
+        $employee = Employee::where('user_id', $user->id)->first();
+        $canManageAllLkpd = $user->hasAnyRole([
+            'Superadmin',
+            'Admin',
+            'Kepala TU',
+            'Wakil Kepala Sekolah',
+            'Wakil Kurikulum',
+            'Tata Kelola Non-Keuangan',
+        ]);
+
+        $lkpdFilters = [
+            'lkpd_search' => $request->query('lkpd_search'),
+            'lkpd_subject_id' => $request->query('lkpd_subject_id'),
+            'lkpd_schedule_id' => $request->query('lkpd_schedule_id'),
+            'lkpd_date' => $request->query('lkpd_date'),
+        ];
+
+        $lkpdQuery = LearningLkpd::with([
+            'employee:id,name',
+            'user:id,name',
+            'subject:id,name,code',
+            'topic:id,subject_id,name,code',
+            'module:id,subject_topic_id,name,code',
+            'schedule.schoolClass:id,name',
+            'schedule.subject:id,name,code',
+        ]);
+
+        if (! $canManageAllLkpd) {
+            $lkpdQuery->where(function ($q) use ($user, $employee) {
+                $q->where('user_id', $user->id);
+                if ($employee) {
+                    $q->orWhere('employee_id', $employee->id);
+                }
+            });
+        }
+
+        if (! empty($lkpdFilters['lkpd_search'])) {
+            $term = '%' . trim((string) $lkpdFilters['lkpd_search']) . '%';
+            $lkpdQuery->where(function ($q) use ($term) {
+                $q->where('title', 'like', $term)
+                    ->orWhere('description', 'like', $term)
+                    ->orWhere('file_name', 'like', $term);
+            });
+        }
+
+        if (! empty($lkpdFilters['lkpd_subject_id'])) {
+            $lkpdQuery->where('subject_id', (int) $lkpdFilters['lkpd_subject_id']);
+        }
+
+        if (! empty($lkpdFilters['lkpd_schedule_id'])) {
+            $lkpdQuery->where('teaching_schedule_id', (int) $lkpdFilters['lkpd_schedule_id']);
+        }
+
+        if (! empty($lkpdFilters['lkpd_date'])) {
+            $lkpdQuery->whereDate('lesson_date', $lkpdFilters['lkpd_date']);
+        }
+
+        $lkpds = $lkpdQuery
+            ->orderByRaw('lesson_date IS NULL, lesson_date DESC')
+            ->orderByDesc('created_at')
+            ->paginate(12, ['*'], 'lkpd_page')
+            ->withQueryString();
+
+        $teacherSchedules = Schedule::with(['schoolClass:id,name', 'subject:id,name,code'])
+            ->active()
+            ->when(! $canManageAllLkpd && $employee, fn ($q) => $q->where('employee_id', $employee->id))
+            ->when(! $canManageAllLkpd && ! $employee, fn ($q) => $q->whereRaw('1 = 0'))
+            ->orderBy('day_of_week')
+            ->orderBy('start_time')
+            ->get(['id', 'school_class_id', 'subject_id', 'employee_id', 'day_of_week', 'start_time', 'end_time']);
+
+        $scheduledSubjectIds = $teacherSchedules->pluck('subject_id')->unique()->filter()->values()->all();
+
+        $lkpdSubjects = Subject::where('is_active', true)
+            ->when(! $canManageAllLkpd && ! empty($scheduledSubjectIds), fn ($q) => $q->whereIn('id', $scheduledSubjectIds))
+            ->with([
+                'topics' => fn ($q) => $q->where('is_active', true)->orderBy('order')->orderBy('name'),
+                'topics.modules' => fn ($q) => $q->where('is_active', true)->orderBy('order')->orderBy('name'),
+            ])
+            ->orderBy('name')
+            ->get(['id', 'name', 'code']);
+
         return Inertia::render('LMS/Material/Index', [
             'materials' => $materials,
             'stats' => $stats,
@@ -50,6 +137,11 @@ class LearningMaterialController extends Controller
             'gradeLevels' => $gradeLevels,
             'classes' => $classes,
             'filters' => $filters,
+            'activeTab' => $request->query('tab', 'materials'),
+            'lkpds' => $lkpds,
+            'lkpdSubjects' => $lkpdSubjects,
+            'teacherSchedules' => $teacherSchedules,
+            'lkpdFilters' => $lkpdFilters,
         ]);
     }
 

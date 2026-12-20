@@ -1,0 +1,1 @@
+import{j as n}from"./vendor-core-B7PwLesR.js";function r({value:t,className:e="",children:s,...m}){return n.jsx("label",{...m,className:"block text-[14px] font-medium text-slate-700 mb-1.5 "+e,children:t||s})}export{r as I};

@@ -53,25 +53,43 @@ class SettingController extends Controller
             $data['active_template'] = $data['ui_theme'];
         }
 
-        if ($request->boolean('remove_logo')) {
-            $oldLogo = $this->settingService->get('school_logo');
-            if ($oldLogo && Storage::disk('public')->exists($oldLogo)) {
-                Storage::disk('public')->delete($oldLogo);
-            }
-            $data['school_logo'] = null;
-        } elseif ($request->hasFile('school_logo')) {
-            $oldLogo = $this->settingService->get('school_logo');
-            if ($oldLogo && Storage::disk('public')->exists($oldLogo)) {
-                Storage::disk('public')->delete($oldLogo);
-            }
-            $path = $request->file('school_logo')->store('school_logos', 'public');
-            $data['school_logo'] = $path;
-        }
+        $this->syncPublicImageSetting($request, $data, 'school_logo', 'remove_logo', 'school_logos');
+        $this->syncPublicImageSetting($request, $data, 'school_favicon', 'remove_favicon', 'school_favicons');
 
-        unset($data['remove_logo']);
         $this->settingService->updateMany($data);
 
         return redirect()->back()->with('success', 'Pengaturan sistem berhasil diperbarui.');
+    }
+
+    /**
+     * Handle upload or removal of a public image setting (logo/favicon).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function syncPublicImageSetting(
+        Request $request,
+        array &$data,
+        string $settingKey,
+        string $removeKey,
+        string $directory
+    ): void {
+        if ($request->boolean($removeKey)) {
+            $oldPath = $this->settingService->get($settingKey);
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+            $data[$settingKey] = null;
+        } elseif ($request->hasFile($settingKey)) {
+            $oldPath = $this->settingService->get($settingKey);
+            if ($oldPath && Storage::disk('public')->exists($oldPath)) {
+                Storage::disk('public')->delete($oldPath);
+            }
+            $data[$settingKey] = $request->file($settingKey)->store($directory, 'public');
+        } else {
+            unset($data[$settingKey]);
+        }
+
+        unset($data[$removeKey]);
     }
 
     /**

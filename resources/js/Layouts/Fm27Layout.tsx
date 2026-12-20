@@ -33,6 +33,7 @@ export default function Fm27Layout({
     const user = auth?.user;
 
     const schoolName = systemSettings?.school_name || 'Habibie School';
+    const headerTitle = systemSettings?.app_header_title?.trim() || schoolName;
     const schoolLogoUrl = systemSettings?.school_logo_url || null;
 
     const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -769,12 +770,12 @@ export default function Fm27Layout({
                             setMobileMenuOpen(false);
                         }}
                         className="flex items-center pl-0.5 pr-1 shrink-0"
-                        title={schoolName}
+                        title={headerTitle}
                     >
                         {schoolLogoUrl ? (
                             <img
                                 src={schoolLogoUrl}
-                                alt={schoolName}
+                                alt={headerTitle}
                                 className="w-7 h-7 rounded object-contain bg-white p-0.5 border border-gray-600"
                             />
                         ) : (
@@ -863,7 +864,7 @@ export default function Fm27Layout({
                                 {formattedFmDate}
                             </div>
                             <div className="text-[9.5px] text-gray-400 mt-0.5 truncate max-w-[90px]">
-                                {schoolName}
+                                {headerTitle}
                             </div>
                         </div>
                         <div className="bg-[#232832] border border-gray-700 px-1.5 py-1 rounded text-[11px] font-bold text-white">

@@ -194,9 +194,21 @@ class DashboardController extends Controller
             $dashboardData['siswa'] = $this->getStudentDashboardData($user, $today);
         }
 
+        $supportedSwitcherRoles = array_values(array_keys($roleKeyMap));
+        $availableRoles = [$activeRole];
+        if ($isSuperadmin) {
+            $existingDbRoles = Role::whereIn('name', $supportedSwitcherRoles)->pluck('name')->all();
+            $filteredRoles = array_values(array_filter(
+                $supportedSwitcherRoles,
+                fn (string $roleName) => in_array($roleName, $existingDbRoles, true)
+            ));
+            $availableRoles = ! empty($filteredRoles) ? $filteredRoles : [$activeRole];
+        }
+
         return Inertia::render('Dashboard', [
             'primaryRole' => $primaryRole,
             'activeRole' => $activeRole,
+            'availableRoles' => $availableRoles,
             'userRoles' => $roles,
             'dashboardData' => $dashboardData,
         ]);

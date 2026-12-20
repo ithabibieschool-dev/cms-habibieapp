@@ -443,10 +443,16 @@ Route::middleware('auth')->group(function () {
     // Materi Ajar
     Route::middleware('permission:lms.materials.view')->group(function () {
         Route::get('/learning-materials', [\App\Http\Controllers\LearningMaterialController::class, 'index'])->name('learning-materials.index');
+        Route::get('/learning-materials/lkpd/{lkpd}/download', [\App\Http\Controllers\LearningLkpdController::class, 'download'])->name('learning-materials.lkpd.download');
+        Route::get('/learning-materials/lkpd/{lkpd}/preview', [\App\Http\Controllers\LearningLkpdController::class, 'previewFile'])->name('learning-materials.lkpd.preview');
+        Route::get('/learning-materials/lkpd/{lkpd}/print', [\App\Http\Controllers\LearningLkpdController::class, 'print'])->name('learning-materials.lkpd.print');
         Route::get('/learning-materials/{learningMaterial}', [\App\Http\Controllers\LearningMaterialController::class, 'show'])->name('learning-materials.show');
         Route::get('/learning-materials/{learningMaterial}/download', [\App\Http\Controllers\LearningMaterialController::class, 'download'])->name('learning-materials.download');
     });
     Route::middleware('permission:lms.materials.manage')->group(function () {
+        Route::post('/learning-materials/lkpd', [\App\Http\Controllers\LearningLkpdController::class, 'store'])->name('learning-materials.lkpd.store');
+        Route::put('/learning-materials/lkpd/{lkpd}', [\App\Http\Controllers\LearningLkpdController::class, 'update'])->name('learning-materials.lkpd.update');
+        Route::delete('/learning-materials/lkpd/{lkpd}', [\App\Http\Controllers\LearningLkpdController::class, 'destroy'])->name('learning-materials.lkpd.destroy');
         Route::post('/learning-materials', [\App\Http\Controllers\LearningMaterialController::class, 'store'])->name('learning-materials.store');
         Route::put('/learning-materials/{learningMaterial}', [\App\Http\Controllers\LearningMaterialController::class, 'update'])->name('learning-materials.update');
         Route::delete('/learning-materials/{learningMaterial}', [\App\Http\Controllers\LearningMaterialController::class, 'destroy'])->name('learning-materials.destroy');

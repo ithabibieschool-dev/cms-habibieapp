@@ -29,5 +29,9 @@
     "overrides": {
         "braces": "^3.0.3",
         "postcss-selector-parser": "^7.1.6"
+    },
+    "dependencies": {
+        "mammoth": "^1.13.1",
+        "xlsx": "^0.18.5"
     }
 }

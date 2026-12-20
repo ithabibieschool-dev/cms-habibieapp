@@ -42,6 +42,13 @@ class SettingService
                     : '/storage/' . ltrim($logo, '/');
             }
 
+            if (!empty($mapped['school_favicon']) && empty($mapped['school_favicon_url'])) {
+                $favicon = (string) $mapped['school_favicon'];
+                $mapped['school_favicon_url'] = (str_starts_with($favicon, 'http') || str_starts_with($favicon, '/'))
+                    ? $favicon
+                    : '/storage/' . ltrim($favicon, '/');
+            }
+
             return $mapped;
         });
     }
@@ -172,6 +179,26 @@ class SettingService
                 'group' => 'identity',
                 'type' => 'string',
                 'default' => null,
+            ],
+            'school_favicon' => [
+                'group' => 'identity',
+                'type' => 'string',
+                'default' => null,
+            ],
+            'app_title' => [
+                'group' => 'identity',
+                'type' => 'string',
+                'default' => 'HS-Apps',
+            ],
+            'app_header_title' => [
+                'group' => 'identity',
+                'type' => 'string',
+                'default' => null,
+            ],
+            'app_header_subtitle' => [
+                'group' => 'identity',
+                'type' => 'string',
+                'default' => 'SIS & LMS Terpadu',
             ],
             'ui_theme' => [
                 'group' => 'identity',
