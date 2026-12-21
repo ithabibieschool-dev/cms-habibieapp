@@ -326,10 +326,14 @@ export default function TeachingJournalIndex({
         });
     };
 
-    // Speech-to-Text
-    const toggleVoiceRecording = async (target: 'class' | number | string) => {
+    // Speech-to-Text (wajib sinkron di dalam event klik agar tidak diblokir Safari/Mobile)
+    const toggleVoiceRecording = (target: 'class' | number | string) => {
         if (recordingTarget === target) {
-            recognitionRef.current?.stop();
+            try {
+                recognitionRef.current?.stop();
+            } catch {
+                // ignore
+            }
             setRecordingTarget(null);
             return;
         }
@@ -340,7 +344,7 @@ export default function TeachingJournalIndex({
         if (!SpeechRecognition) {
             setStatusMessage({
                 type: 'error',
-                text: 'Browser HP Anda belum mendukung Web Speech API. Anda tetap bisa mengetik atau memakai tombol mikrofon pada keyboard HP (Gboard / Keyboard iOS) langsung di kolom teks.',
+                text: 'Browser Anda belum mendukung Web Speech API. Gunakan Google Chrome / Safari terbaru, atau pakai tombol mikrofon pada keyboard HP langsung di kolom teks.',
             });
             return;
         }
@@ -348,46 +352,32 @@ export default function TeachingJournalIndex({
         if (typeof window !== 'undefined' && !window.isSecureContext) {
             setStatusMessage({
                 type: 'error',
-                text: 'Akses mikrofon browser diblokir karena halaman dibuka lewat HTTP (bukan HTTPS). Di HP, izin mikrofon tidak bisa diaktifkan pada alamat HTTP/IP lokal — buka melalui domain HTTPS (habibieschool.sch.id) atau gunakan tombol mic di keyboard HP.',
+                text: 'Akses mikrofon browser diblokir karena halaman dibuka lewat HTTP (bukan HTTPS). Buka melalui domain HTTPS atau gunakan tombol mic di keyboard HP.',
             });
             return;
         }
 
-        if (navigator.mediaDevices?.getUserMedia) {
+        // Batalkan sesi sebelumnya secara langsung agar tidak bentrok dengan recognizer baru
+        if (recognitionRef.current) {
+            const prev = recognitionRef.current;
+            recognitionRef.current = null;
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                stream.getTracks().forEach((track) => track.stop());
-            } catch (permErr: any) {
-                const errName = permErr?.name || '';
-                const deniedMsg =
-                    errName === 'NotAllowedError' || errName === 'PermissionDeniedError'
-                        ? 'Izin mikrofon ditolak oleh browser/HP. Buka Pengaturan HP → Aplikasi Browser (Chrome/Safari) → Izin → aktifkan Mikrofon, lalu muat ulang halaman. Alternatif instan: ketuk kolom teks lalu gunakan ikon mikrofon di keyboard HP Anda.'
-                        : `Gagal mengakses mikrofon perangkat (${errName || 'error'}). Anda tetap bisa menggunakan ikon mikrofon di keyboard HP.`;
-                setStatusMessage({ type: 'error', text: deniedMsg });
-                return;
+                prev.abort();
+            } catch {
+                // ignore
             }
-        }
-
-        try {
-            recognitionRef.current?.stop();
-        } catch {
-            // ignore
         }
 
         const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
         const recognition = new SpeechRecognition();
         recognition.lang = 'id-ID';
         recognition.continuous = !isMobileDevice;
-        recognition.interimResults = false;
+        recognition.interimResults = true;
 
-        recognition.onresult = (event: any) => {
-            let transcriptChunk = '';
-            for (let i = event.resultIndex; i < event.results.length; i++) {
-                if (event.results[i].isFinal) {
-                    transcriptChunk += event.results[i][0].transcript + ' ';
-                }
-            }
-            const cleanChunk = transcriptChunk.trim();
+        let pendingInterim = '';
+
+        const appendTranscriptChunk = (chunkText: string) => {
+            const cleanChunk = chunkText.trim();
             if (!cleanChunk) return;
 
             if (target === 'class') {
@@ -445,6 +435,26 @@ export default function TeachingJournalIndex({
             }
         };
 
+        recognition.onresult = (event: any) => {
+            if (recognitionRef.current !== recognition) return;
+            let finalChunk = '';
+            let interimChunk = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const text = event.results[i][0]?.transcript || '';
+                if (event.results[i].isFinal) {
+                    finalChunk += text + ' ';
+                } else {
+                    interimChunk += text + ' ';
+                }
+            }
+            if (finalChunk.trim()) {
+                pendingInterim = '';
+                appendTranscriptChunk(finalChunk);
+            } else {
+                pendingInterim = interimChunk.trim();
+            }
+        };
+
         recognition.onerror = (event: any) => {
             if (recognitionRef.current !== recognition) return;
             const errCode = event?.error || 'unknown';
@@ -461,10 +471,17 @@ export default function TeachingJournalIndex({
                     text: errorMessages[errCode] || `Gagal menjalankan dikte suara (${errCode}).`,
                 });
             }
+            pendingInterim = '';
+            recognitionRef.current = null;
             setRecordingTarget(null);
         };
         recognition.onend = () => {
             if (recognitionRef.current === recognition) {
+                if (pendingInterim) {
+                    appendTranscriptChunk(pendingInterim);
+                    pendingInterim = '';
+                }
+                recognitionRef.current = null;
                 setRecordingTarget(null);
             }
         };
@@ -476,6 +493,7 @@ export default function TeachingJournalIndex({
             recognition.start();
         } catch (err: any) {
             if (recognitionRef.current === recognition) {
+                recognitionRef.current = null;
                 setRecordingTarget(null);
             }
             setStatusMessage({

@@ -518,17 +518,14 @@ export default function JournalInputTab({
                                                         notes: '',
                                                     };
                                                 const currentCritScore = currentCritData.score;
-                                                const currentCritNarrative = currentCritData.narrative || '';
-                                                const critRecKey = `crit_${st.id}_${criterion.id}`;
-                                                const isCritRec = recordingTarget === critRecKey;
 
                                                 return (
                                                     <div
                                                         key={criterion.id}
-                                                        className="bg-white p-2.5 rounded-xl border border-slate-200 text-xs space-y-1.5 shadow-2xs"
+                                                        className="bg-white p-2.5 rounded-xl border border-slate-200 text-xs shadow-2xs"
                                                     >
-                                                        {/* Baris 1: Nama, Bobot, Presets, Input Nilai */}
-                                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-100 pb-1.5">
+                                                        {/* Nama Poin KBM, Bobot, Presets & Input Nilai */}
+                                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                                                             <div>
                                                                 <span className="font-bold text-slate-800">
                                                                     {criterion.name}
@@ -582,59 +579,6 @@ export default function JournalInputTab({
                                                                     <span className="text-[10px] text-slate-400">/100</span>
                                                                 </div>
                                                             </div>
-                                                        </div>
-
-                                                        {/* Baris 2: Draf Narasi & Input */}
-                                                        <div className="space-y-1">
-                                                            <div className="flex items-center justify-between text-[10px]">
-                                                                <span className="font-semibold text-slate-600">Catatan Khusus:</span>
-                                                                <div className="flex items-center gap-1.5">
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => {
-                                                                            const draft = generateDraftNarrative(
-                                                                                criterion,
-                                                                                currentCritScore,
-                                                                                st.name
-                                                                            );
-                                                                            handleCriterionChange(
-                                                                                st.id,
-                                                                                criterion.id,
-                                                                                undefined,
-                                                                                draft
-                                                                            );
-                                                                        }}
-                                                                        className="text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer"
-                                                                    >
-                                                                        ✨ Draf
-                                                                    </button>
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => toggleVoiceRecording(critRecKey)}
-                                                                        className={`px-1 py-0.2 rounded font-semibold transition cursor-pointer ${
-                                                                            isCritRec
-                                                                                ? 'bg-rose-600 text-white animate-pulse'
-                                                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                                                        }`}
-                                                                    >
-                                                                        🎙️ {isCritRec ? 'Rekam' : 'Dikte'}
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                            <input
-                                                                type="text"
-                                                                value={currentCritNarrative}
-                                                                onChange={(e) =>
-                                                                    handleCriterionChange(
-                                                                        st.id,
-                                                                        criterion.id,
-                                                                        undefined,
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                                placeholder={`Catatan capaian ${criterion.name}...`}
-                                                                className="w-full rounded-lg border-slate-200 text-xs py-1 px-2.5 bg-slate-50/50 focus:bg-white focus:border-indigo-400"
-                                                            />
                                                         </div>
                                                     </div>
                                                 );
