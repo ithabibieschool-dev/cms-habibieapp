@@ -1532,6 +1532,42 @@ export interface UserItem {
         id: number;
         name: string;
     }>;
+    employee?: {
+        id: number;
+        user_id: number | null;
+        name: string;
+        nip?: string | null;
+        type?: string;
+    } | null;
+    student?: {
+        id: number;
+        user_id: number | null;
+        name: string;
+        nis?: string | null;
+        nisn?: string | null;
+    } | null;
+    children?: Array<{
+        id: number;
+        name: string;
+        nis?: string | null;
+        nisn?: string | null;
+    }>;
+}
+
+export interface LinkableEmployeeOption {
+    id: number;
+    user_id: number | null;
+    name: string;
+    nip?: string | null;
+    type?: string;
+}
+
+export interface LinkableStudentOption {
+    id: number;
+    user_id: number | null;
+    name: string;
+    nis?: string | null;
+    nisn?: string | null;
 }
 
 export interface UserStats {

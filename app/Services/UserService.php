@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Employee;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,12 @@ class UserService
     public function getUsers(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         $query = User::select(['id', 'name', 'email', 'created_at'])
-            ->with('roles:id,name')
+            ->with([
+                'roles:id,name',
+                'employee:id,user_id,name,nip,type',
+                'student:id,user_id,name,nis,nisn',
+                'children:id,name,nis,nisn',
+            ])
             ->latest('id');
 
         if (!empty($filters['search'])) {
@@ -77,6 +84,19 @@ class UserService
     }
 
     /**
+     * Mengambil daftar guru/pegawai dan siswa untuk ditautkan ke akun pengguna.
+     *
+     * @return array{employees: \Illuminate\Support\Collection, students: \Illuminate\Support\Collection}
+     */
+    public function getLinkableOptions(): array
+    {
+        return [
+            'employees' => Employee::orderBy('name')->get(['id', 'user_id', 'name', 'nip', 'type']),
+            'students' => Student::orderBy('name')->get(['id', 'user_id', 'name', 'nis', 'nisn']),
+        ];
+    }
+
+    /**
      * Membuat akun pengguna baru.
      */
     public function createUser(array $data, ?User $actor = null): User
@@ -85,15 +105,21 @@ class UserService
             abort(403, 'Hanya Superadmin yang dapat mengelola akun berlevel Superadmin.');
         }
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-        ]);
+        $user = DB::transaction(function () use ($data) {
+            $created = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+            ]);
 
-        if (!empty($data['role'])) {
-            $user->assignRole($data['role']);
-        }
+            if (!empty($data['role'])) {
+                $created->assignRole($data['role']);
+            }
+
+            $this->syncAccountLinks($created, $data);
+
+            return $created;
+        });
 
         AuditLog::record(
             'CREATE',
@@ -124,11 +150,15 @@ class UserService
             $updateData['password'] = Hash::make($data['password']);
         }
 
-        $user->update($updateData);
+        DB::transaction(function () use ($user, $updateData, $data) {
+            $user->update($updateData);
 
-        if (isset($data['role'])) {
-            $user->syncRoles([$data['role']]);
-        }
+            if (isset($data['role'])) {
+                $user->syncRoles([$data['role']]);
+            }
+
+            $this->syncAccountLinks($user, $data);
+        });
 
         AuditLog::record(
             'UPDATE',
@@ -139,6 +169,46 @@ class UserService
         );
 
         return $user;
+    }
+
+    /**
+     * Menautkan akun User ke data Guru/Pegawai, Siswa, atau Anak (Orang Tua).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function syncAccountLinks(User $user, array $data): void
+    {
+        if (array_key_exists('employee_id', $data)) {
+            $employeeId = !empty($data['employee_id']) ? (int) $data['employee_id'] : null;
+            Employee::where('user_id', $user->id)
+                ->when($employeeId, fn ($q) => $q->where('id', '!=', $employeeId))
+                ->update(['user_id' => null]);
+
+            if ($employeeId) {
+                Employee::where('id', $employeeId)->update(['user_id' => $user->id]);
+            }
+        }
+
+        if (array_key_exists('student_id', $data)) {
+            $studentId = !empty($data['student_id']) ? (int) $data['student_id'] : null;
+            Student::where('user_id', $user->id)
+                ->when($studentId, fn ($q) => $q->where('id', '!=', $studentId))
+                ->update(['user_id' => null]);
+
+            if ($studentId) {
+                Student::where('id', $studentId)->update(['user_id' => $user->id]);
+            }
+        }
+
+        if (array_key_exists('child_student_ids', $data)) {
+            $childIds = collect($data['child_student_ids'] ?? [])
+                ->filter()
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+            $user->children()->sync($childIds);
+        }
     }
 
     /**

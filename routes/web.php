@@ -176,6 +176,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/employees/{employee}', [\App\Http\Controllers\EmployeeController::class, 'show'])->name('employees.show');
     });
     Route::middleware('permission:staff.manage')->group(function () {
+        Route::get('/employees/import/template', [\App\Http\Controllers\EmployeeController::class, 'templateExcel'])->name('employees.import.template');
+        Route::post('/employees/import/preview', [\App\Http\Controllers\EmployeeController::class, 'previewExcel'])->name('employees.import.preview');
+        Route::post('/employees/import/sync', [\App\Http\Controllers\EmployeeController::class, 'syncExcel'])->name('employees.import.sync');
         Route::post('/employees', [\App\Http\Controllers\EmployeeController::class, 'store'])->name('employees.store');
         Route::put('/employees/{employee}', [\App\Http\Controllers\EmployeeController::class, 'update'])->name('employees.update');
         Route::delete('/employees/{employee}', [\App\Http\Controllers\EmployeeController::class, 'destroy'])->name('employees.destroy');

@@ -373,6 +373,8 @@ export default function KepalaTuDashboardView({ stats }: { stats: KepalaTuStats 
                             <Link href={route('employees.index')} className="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:text-indigo-700">Data Pegawai &rarr;</Link>
                             <Link href={route('employee-attendances.index')} className="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:text-indigo-700">Presensi &rarr;</Link>
                             <Link href={route('employee-leaves.index')} className="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:text-indigo-700">Cuti &rarr;</Link>
+                            <Link href={route('payroll.index')} className="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:text-indigo-700">Penggajian &rarr;</Link>
+                            <Link href={route('users.index')} className="px-2 py-1 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:text-indigo-700">Akun &amp; Role &rarr;</Link>
                         </div>
                     </div>
 

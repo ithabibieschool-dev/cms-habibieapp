@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { PageProps, PaginatedData, UserItem, UserStats } from '@/types';
+import { LinkableEmployeeOption, LinkableStudentOption, PageProps, PaginatedData, UserItem, UserStats } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
 import UserDeleteModal from './Partials/UserDeleteModal';
@@ -13,13 +13,24 @@ interface Props extends PageProps {
     users: PaginatedData<UserItem>;
     stats: UserStats;
     roles: string[];
+    linkableEmployees?: LinkableEmployeeOption[];
+    linkableStudents?: LinkableStudentOption[];
     filters: {
         search?: string;
         role?: string;
     };
 }
 
-export default function UsersIndex({ auth, users, stats, roles, filters, flash }: Props) {
+export default function UsersIndex({
+    auth,
+    users,
+    stats,
+    roles,
+    linkableEmployees = [],
+    linkableStudents = [],
+    filters,
+    flash,
+}: Props) {
     const { activeTemplate } = usePage<PageProps>().props;
     const isFm27 = activeTemplate?.slug === 'fm27' || activeTemplate?.layout_shell === 'dual-topbar-widescreen';
     const [search, setSearch] = useState(filters.search || '');
@@ -145,6 +156,8 @@ export default function UsersIndex({ auth, users, stats, roles, filters, flash }
                 show={showModal}
                 editingUser={editingUser}
                 roles={roles}
+                linkableEmployees={linkableEmployees}
+                linkableStudents={linkableStudents}
                 onClose={() => setShowModal(false)}
             />
 

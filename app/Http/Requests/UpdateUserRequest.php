@@ -25,6 +25,10 @@ class UpdateUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'password' => ['nullable', 'string', Password::defaults()],
             'role' => ['nullable', 'string', 'exists:roles,name'],
+            'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
+            'student_id' => ['nullable', 'integer', 'exists:students,id'],
+            'child_student_ids' => ['nullable', 'array'],
+            'child_student_ids.*' => ['integer', 'exists:students,id'],
         ];
     }
 

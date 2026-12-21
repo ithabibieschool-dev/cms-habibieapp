@@ -52,6 +52,9 @@ export default function UserTable({
                                 Peran (Role)
                             </th>
                             <th className="px-5 py-3.5 text-left font-semibold text-slate-600 uppercase tracking-wider">
+                                Terhubung Ke
+                            </th>
+                            <th className="px-5 py-3.5 text-left font-semibold text-slate-600 uppercase tracking-wider">
                                 Terdaftar Pada
                             </th>
                             <th className="px-5 py-3.5 text-right font-semibold text-slate-600 uppercase tracking-wider">
@@ -96,6 +99,43 @@ export default function UserTable({
                                             >
                                                 {roleName}
                                             </span>
+                                        </td>
+                                        <td className="px-5 py-3.5">
+                                            {u.employee ? (
+                                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium">
+                                                    <span>👨‍🏫</span>
+                                                    <span>{u.employee.name}</span>
+                                                    {u.employee.nip && (
+                                                        <span className="text-[10px] text-emerald-600">({u.employee.nip})</span>
+                                                    )}
+                                                </div>
+                                            ) : u.student ? (
+                                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium">
+                                                    <span>🎓</span>
+                                                    <span>{u.student.name}</span>
+                                                    {(u.student.nisn || u.student.nis) && (
+                                                        <span className="text-[10px] text-amber-600">
+                                                            ({u.student.nisn || u.student.nis})
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            ) : u.children && u.children.length > 0 ? (
+                                                <div className="flex flex-wrap gap-1">
+                                                    {u.children.map((child) => (
+                                                        <span
+                                                            key={child.id}
+                                                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium"
+                                                        >
+                                                            <span>👨‍👩‍👧</span>
+                                                            <span>{child.name}</span>
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <span className="text-[11px] text-slate-400 italic">
+                                                    Belum terhubung
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="px-5 py-3.5 whitespace-nowrap text-slate-500">
                                             {new Date(u.created_at).toLocaleDateString('id-ID', {

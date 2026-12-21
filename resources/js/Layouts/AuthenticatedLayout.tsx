@@ -251,16 +251,20 @@ const SidebarContent = React.memo(function SidebarContent({
                         <SubLink href={route('employees.index')} active={route().current('employees.*')} label="Data Pendidik & Pegawai" />
                         <SubLink href={route('employee-attendances.index')} active={route().current('employee-attendances.*')} label="Presensi Pegawai" />
                         <SubLink href={route('employee-leaves.index')} active={route().current('employee-leaves.*')} label="Cuti & Izin Pegawai" />
+                        <SubLink href={route('payroll.index')} active={route().current('payroll.*')} label="Penggajian & Slip Gaji" />
+                        <SubLink href={route('users.index')} active={route().current('users.*')} label="Manajemen Akun & Role" />
 
                         <div className="pt-3 pb-1 px-3">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                 Akademik &amp; Sarpras
                             </span>
                         </div>
+                        <SubLink href={route('learning-preparation.index')} active={route().current('learning-preparation.*')} label="Persiapan Pembelajaran" />
                         <SubLink href={route('academic.index')} active={route().current('academic.*')} label="Struktur Akademik & Rombel" />
                         <SubLink href={route('schedules.index')} active={route().current('schedules.*')} label="Jadwal Pelajaran" />
                         <SubLink href={route('exam-schedules.index')} active={route().current('exam-schedules.*')} label="Jadwal Ujian" />
                         <SubLink href={route('curriculum.index')} active={route().current('curriculum.*') || route().current('subjects.*')} label="Kurikulum & Mapel" />
+                        <SubLink href={route('learning-materials.index')} active={route().current('learning-materials.*')} label="Materi Ajar & LKPD" />
                         <SubLink href={route('extracurriculars.index')} active={route().current('extracurriculars.*')} label="Ekstrakurikuler & Lifeskill" />
                         <SubLink href={route('rooms.index')} active={route().current('rooms.*')} label="Ruang Kelas" />
 

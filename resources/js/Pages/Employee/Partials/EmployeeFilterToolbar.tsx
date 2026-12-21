@@ -8,6 +8,7 @@ interface Props {
     onFilterChange: (type: string) => void;
     onSearchChange: (search: string) => void;
     onOpenCreateModal: () => void;
+    onOpenExcelSyncModal: () => void;
 }
 
 export default function EmployeeFilterToolbar({
@@ -16,6 +17,7 @@ export default function EmployeeFilterToolbar({
     onFilterChange,
     onSearchChange,
     onOpenCreateModal,
+    onOpenExcelSyncModal,
 }: Props) {
     const roleTabs = [
         { id: 'semua', label: 'Semua' },
@@ -81,6 +83,14 @@ export default function EmployeeFilterToolbar({
                         </button>
                     )}
                 </div>
+
+                <button
+                    type="button"
+                    onClick={onOpenExcelSyncModal}
+                    className="text-xs py-1.5 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold shadow-2xs whitespace-nowrap inline-flex items-center gap-1.5 transition"
+                >
+                    <span>📊</span> Sinkron Excel
+                </button>
 
                 <PrimaryButton
                     type="button"

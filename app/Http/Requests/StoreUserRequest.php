@@ -22,6 +22,10 @@ class StoreUserRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', Password::defaults()],
             'role' => ['nullable', 'string', 'exists:roles,name'],
+            'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
+            'student_id' => ['nullable', 'integer', 'exists:students,id'],
+            'child_student_ids' => ['nullable', 'array'],
+            'child_student_ids.*' => ['integer', 'exists:students,id'],
         ];
     }
 

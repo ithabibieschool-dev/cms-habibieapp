@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Employee, GradeLevel, PageProps, Subject } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
+import EmployeeExcelSyncModal from './Partials/EmployeeExcelSyncModal';
 import EmployeeFilterToolbar from './Partials/EmployeeFilterToolbar';
 import EmployeeFormModal from './Partials/EmployeeFormModal';
 import EmployeeStatsCards from './Partials/EmployeeStatsCards';
@@ -42,6 +43,7 @@ export default function EmployeeIndex({
 
     const [showCompetencyModal, setShowCompetencyModal] = useState(false);
     const [competencyEmployee, setCompetencyEmployee] = useState<Employee | null>(null);
+    const [showExcelSyncModal, setShowExcelSyncModal] = useState(false);
 
     // KPI Counters
     const totalEmployees = employees.length;
@@ -257,6 +259,13 @@ export default function EmployeeIndex({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => setShowExcelSyncModal(true)}
+                                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs"
+                            >
+                                📊 Sinkron Excel
+                            </button>
                             <Link
                                 href={route('employee-attendances.index')}
                                 className="px-2.5 py-1 rounded bg-[#E2E6EC] hover:bg-[#D5DBE3] border border-[#B5BDC6] text-[11px] font-bold text-gray-800"
@@ -464,6 +473,7 @@ export default function EmployeeIndex({
                         onFilterChange={handleFilterType}
                         onSearchChange={handleSearchChange}
                         onOpenCreateModal={openCreateModal}
+                        onOpenExcelSyncModal={() => setShowExcelSyncModal(true)}
                     />
 
                     {/* Employee Table */}
@@ -497,6 +507,12 @@ export default function EmployeeIndex({
                 employee={competencyEmployee}
                 allSubjects={allSubjectsWithTopics.length > 0 ? allSubjectsWithTopics : subjects}
                 allGradeLevels={gradeLevels}
+            />
+
+            {/* Excel Sync Modal */}
+            <EmployeeExcelSyncModal
+                show={showExcelSyncModal}
+                onClose={() => setShowExcelSyncModal(false)}
             />
         </AuthenticatedLayout>
     );

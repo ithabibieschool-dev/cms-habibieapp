@@ -77,6 +77,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the student profile associated with this user account (if student).
+     */
+    public function student(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Student::class, 'user_id');
+    }
+
+    /**
      * Periksa apakah pengguna adalah guru yang aksesnya terbatas pada kelas/mapel binaannya saja.
      * Superadmin, Admin, Wakil Kurikulum, dan Kepala Jurusan memiliki akses penuh.
      */

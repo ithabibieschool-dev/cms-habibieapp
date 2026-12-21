@@ -26,11 +26,14 @@ class UserController extends Controller
     public function index(Request $request): Response
     {
         $filters = $request->only(['search', 'role']);
+        $linkables = $this->userService->getLinkableOptions();
 
         return Inertia::render('System/Users/Index', [
             'users' => $this->userService->getUsers($filters),
             'stats' => $this->userService->getStats(),
             'roles' => $this->userService->getAllRoles(),
+            'linkableEmployees' => $linkables['employees'],
+            'linkableStudents' => $linkables['students'],
             'filters' => $filters,
         ]);
     }

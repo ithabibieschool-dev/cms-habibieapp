@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ImportEmployeeExcelRequest;
 use App\Http\Requests\StoreEmployeeRequest;
 use App\Models\Employee;
+use App\Services\EmployeeExcelSyncService;
 use App\Services\EmployeeService;
 use App\Services\SubjectService;
 use Illuminate\Http\RedirectResponse;
@@ -147,5 +149,56 @@ class EmployeeController extends Controller
         $this->employeeService->deleteEmployee($employee->id);
 
         return redirect()->back()->with('success', 'Data pegawai berhasil dihapus.');
+    }
+
+    /**
+     * Download template Excel (.xlsx) kosong atau export data pegawai eksisting.
+     */
+    public function templateExcel(Request $request, EmployeeExcelSyncService $excelSyncService): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $withExisting = $request->query('mode') === 'export';
+        $filePath = $excelSyncService->generateTemplateXlsx($withExisting);
+        $fileName = $withExisting
+            ? 'data-pegawai-' . now()->format('Y-m-d') . '.xlsx'
+            : 'template-data-pegawai.xlsx';
+
+        return response()->download($filePath, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Preview isi file Excel (.xlsx / .csv) sebelum disimpan ke database.
+     */
+    public function previewExcel(ImportEmployeeExcelRequest $request, EmployeeExcelSyncService $excelSyncService): \Illuminate\Http\JsonResponse
+    {
+        $preview = $excelSyncService->previewImport(
+            $request->file('file'),
+            (string) $request->input('match_by', 'auto')
+        );
+
+        return response()->json($preview);
+    }
+
+    /**
+     * Upload & sinkronisasi data Pendidik & Pegawai dari file Excel (.xlsx / .csv).
+     */
+    public function syncExcel(ImportEmployeeExcelRequest $request, EmployeeExcelSyncService $excelSyncService): RedirectResponse
+    {
+        $result = $excelSyncService->importAndSync(
+            $request->file('file'),
+            (string) $request->input('match_by', 'auto')
+        );
+
+        if (! empty($result['errors']) && $result['created'] === 0 && $result['updated'] === 0) {
+            return back()->withErrors(['file' => implode(' ', $result['errors'])]);
+        }
+
+        $message = "Sinkronisasi Excel selesai: {$result['created']} pegawai baru ditambahkan, {$result['updated']} pegawai diperbarui, {$result['skipped']} baris dilewati.";
+        if (! empty($result['errors'])) {
+            $message .= ' Catatan: ' . implode(' | ', array_slice($result['errors'], 0, 3));
+        }
+
+        return back()->with('success', $message);
     }
 }
