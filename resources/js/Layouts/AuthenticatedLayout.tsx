@@ -515,7 +515,9 @@ const SidebarContent = React.memo(function SidebarContent({
                                     {(canAny(user, ['lms.assignments.manage', 'lms.assignments.grade']) || isStudent) && (
                                         <SubLink href={route('assignments.index')} active={route().current('assignments.*')} label="Tugas & PR Siswa" />
                                     )}
-                                    <SubLink href={route('cbt.index')} active={route().current('cbt.*')} label="Ujian Digital CBT" />
+                                    {(canAny(user, ['lms.assignments.manage', 'lms.assignments.grade', 'grades.manage']) || isStudent) && (
+                                        <SubLink href={route('cbt.index')} active={route().current('cbt.*')} label="Ujian Digital CBT" />
+                                    )}
                                     {(can(user, 'lms.self_paced.manage') || isStudent) && (
                                         <SubLink href={route('courses.index')} active={route().current('courses.*')} label="Kursus Mandiri (Self-Paced)" />
                                     )}

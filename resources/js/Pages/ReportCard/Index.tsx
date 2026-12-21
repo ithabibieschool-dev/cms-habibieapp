@@ -17,6 +17,7 @@ import SubjectGradesEntryTab from './Partials/SubjectGradesEntryTab';
 
 interface Props {
     classes: Array<SchoolClass & { grade_level?: { name: string }; academic_year?: { name: string } }>;
+    homeroomClasses?: Array<SchoolClass & { grade_level?: { name: string }; academic_year?: { name: string } }>;
     semesters: Semester[];
     subjects: Subject[];
     selectedClassId: number;
@@ -25,10 +26,13 @@ interface Props {
     overviewData: ReportCardOverviewData | null;
     subjectGradingData: SubjectGradingData | null;
     settings: ReportCardSettings;
+    canManageHomeroom?: boolean;
+    canManageSettings?: boolean;
 }
 
 export default function ReportCardIndex({
     classes,
+    homeroomClasses,
     semesters,
     subjects,
     selectedClassId,
@@ -37,6 +41,8 @@ export default function ReportCardIndex({
     overviewData,
     subjectGradingData,
     settings,
+    canManageHomeroom = true,
+    canManageSettings = true,
 }: Props) {
     const { flash, activeTemplate } = usePage<PageProps>().props;
     const isFm27 =
@@ -45,8 +51,16 @@ export default function ReportCardIndex({
 
     // Detect initial tab from URL query param if present
     const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
-    const initialTab = (urlParams.get('tab') as 'homeroom' | 'subject' | 'settings') || 'homeroom';
-    const [activeTab, setActiveTab] = useState<'homeroom' | 'subject' | 'settings'>(initialTab);
+    const requestedTab = urlParams.get('tab') as 'homeroom' | 'subject' | 'settings' | null;
+    const resolvedInitialTab: 'homeroom' | 'subject' | 'settings' =
+        requestedTab === 'subject'
+            ? 'subject'
+            : requestedTab === 'settings' && canManageSettings
+            ? 'settings'
+            : canManageHomeroom
+            ? 'homeroom'
+            : 'subject';
+    const [activeTab, setActiveTab] = useState<'homeroom' | 'subject' | 'settings'>(resolvedInitialTab);
 
     return (
         <AuthenticatedLayout>
@@ -66,9 +80,13 @@ export default function ReportCardIndex({
                                 📊 Penerbitan Rapor Siswa:
                             </span>
                             {[
-                                { key: 'homeroom', label: '👥 Monitoring & Cetak Wali Kelas' },
+                                ...(canManageHomeroom
+                                    ? [{ key: 'homeroom', label: '👥 Monitoring & Cetak Wali Kelas' }]
+                                    : []),
                                 { key: 'subject', label: '📝 Input Nilai Guru Mapel' },
-                                { key: 'settings', label: '⚙ Pengaturan Komponen Rapor' },
+                                ...(canManageSettings
+                                    ? [{ key: 'settings', label: '⚙ Pengaturan Komponen Rapor' }]
+                                    : []),
                             ].map((tab) => (
                                 <button
                                     key={tab.key}
@@ -106,19 +124,21 @@ export default function ReportCardIndex({
                         </div>
 
                         {/* TAB SWITCHER */}
-                        <div className="flex border-b border-gray-200 bg-white rounded-2xl p-1.5 shadow-sm">
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('homeroom')}
-                                className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-                                    activeTab === 'homeroom'
-                                        ? 'bg-[#005A9C] text-white shadow-md shadow-blue-900/15'
-                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                                }`}
-                            >
-                                <IconUsers className="w-4 h-4" />
-                                <span>Monitoring & Cetak Wali Kelas</span>
-                            </button>
+                        <div className="flex flex-col sm:flex-row border-b border-gray-200 bg-white rounded-2xl p-1.5 shadow-sm gap-1">
+                            {canManageHomeroom && (
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('homeroom')}
+                                    className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                                        activeTab === 'homeroom'
+                                            ? 'bg-[#005A9C] text-white shadow-md shadow-blue-900/15'
+                                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    <IconUsers className="w-4 h-4" />
+                                    <span>Monitoring & Cetak Wali Kelas</span>
+                                </button>
+                            )}
 
                             <button
                                 type="button"
@@ -133,18 +153,20 @@ export default function ReportCardIndex({
                                 <span>Input Nilai Guru Mapel (Semi-Manual)</span>
                             </button>
 
-                            <button
-                                type="button"
-                                onClick={() => setActiveTab('settings')}
-                                className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-                                    activeTab === 'settings'
-                                        ? 'bg-[#005A9C] text-white shadow-md shadow-blue-900/15'
-                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                                }`}
-                            >
-                                <IconSettings className="w-4 h-4" />
-                                <span>Pengaturan Komponen Rapor</span>
-                            </button>
+                            {canManageSettings && (
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('settings')}
+                                    className={`flex-1 py-3 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+                                        activeTab === 'settings'
+                                            ? 'bg-[#005A9C] text-white shadow-md shadow-blue-900/15'
+                                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    <IconSettings className="w-4 h-4" />
+                                    <span>Pengaturan Komponen Rapor</span>
+                                </button>
+                            )}
                         </div>
                     </>
                 )}
@@ -165,9 +187,9 @@ export default function ReportCardIndex({
 
                 {/* TAB PANELS */}
                 <div className={isFm27 ? 'flex-1 min-h-0 overflow-auto' : ''}>
-                    {activeTab === 'homeroom' && (
+                    {activeTab === 'homeroom' && canManageHomeroom && (
                         <HomeroomOverviewTab
-                            classes={classes}
+                            classes={homeroomClasses ?? classes}
                             semesters={semesters}
                             subjects={subjects}
                             selectedClassId={selectedClassId}
@@ -189,7 +211,9 @@ export default function ReportCardIndex({
                         />
                     )}
 
-                    {activeTab === 'settings' && <ReportSettingsTab settings={settings} />}
+                    {activeTab === 'settings' && canManageSettings && (
+                        <ReportSettingsTab settings={settings} />
+                    )}
                 </div>
             </div>
         </AuthenticatedLayout>

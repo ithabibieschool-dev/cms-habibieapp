@@ -7,6 +7,7 @@ use App\Models\EvaluationCriterion;
 use App\Models\LearningMaterial;
 use App\Models\Schedule;
 use App\Models\ScheduleWeeklyTopic;
+use App\Models\StudentAttendance;
 use App\Models\SubjectTopic;
 use App\Models\TeachingJournal;
 use App\Services\StudentAttendanceService;
@@ -85,6 +86,56 @@ class TeachingSessionController extends Controller
             ->limit(6)
             ->get();
 
+        $recentAttendanceDates = StudentAttendance::where('school_class_id', $schedule->school_class_id)
+            ->where('attendance_type', 'mapel')
+            ->where('subject_id', $schedule->subject_id)
+            ->selectRaw('DATE(date) as att_date')
+            ->groupBy('att_date')
+            ->orderByDesc('att_date')
+            ->limit(8)
+            ->pluck('att_date');
+
+        $attendanceHistory = [];
+        if ($recentAttendanceDates->isNotEmpty()) {
+            $attendanceRows = StudentAttendance::where('school_class_id', $schedule->school_class_id)
+                ->where('attendance_type', 'mapel')
+                ->where('subject_id', $schedule->subject_id)
+                ->whereIn(\Illuminate\Support\Facades\DB::raw('DATE(date)'), $recentAttendanceDates->all())
+                ->with(['student:id,name,nisn', 'recordedBy:id,name'])
+                ->get()
+                ->groupBy(fn ($row) => Carbon::parse($row->date)->toDateString());
+
+            foreach ($recentAttendanceDates as $dateItem) {
+                $dateKey = Carbon::parse($dateItem)->toDateString();
+                $dayRows = $attendanceRows->get($dateKey, collect());
+                $counts = [
+                    'hadir' => $dayRows->where('status', 'hadir')->count(),
+                    'terlambat' => $dayRows->where('status', 'terlambat')->count(),
+                    'izin' => $dayRows->where('status', 'izin')->count(),
+                    'sakit' => $dayRows->where('status', 'sakit')->count(),
+                    'alpa' => $dayRows->where('status', 'alpa')->count(),
+                ];
+
+                $attendanceHistory[] = [
+                    'date' => $dateKey,
+                    'date_formatted' => Carbon::parse($dateKey)->locale('id')->translatedFormat('l, d M Y'),
+                    'total' => $dayRows->count(),
+                    'counts' => $counts,
+                    'recorded_by' => $dayRows->first()?->recordedBy?->name,
+                    'records' => $dayRows
+                        ->sortBy(fn ($r) => $r->student?->name ?? '')
+                        ->values()
+                        ->map(fn ($r) => [
+                            'student_id' => $r->student_id,
+                            'student_name' => $r->student?->name ?? "Siswa #{$r->student_id}",
+                            'status' => $r->status,
+                            'notes' => $r->notes,
+                        ])
+                        ->all(),
+                ];
+            }
+        }
+
         $materials = LearningMaterial::where('subject_id', $schedule->subject_id)
             ->where(function ($q) use ($schedule, $gradeLevelId) {
                 $q->where('school_class_id', $schedule->school_class_id);
@@ -126,6 +177,7 @@ class TeachingSessionController extends Controller
             'todayJournal' => $todayJournal,
             'evaluationCriteria' => $evaluationCriteria,
             'recentJournals' => $recentJournals,
+            'attendanceHistory' => $attendanceHistory,
             'materials' => $materials,
             'assignments' => $assignments,
             'defaultDurationHours' => $defaultDurationHours,

@@ -361,7 +361,7 @@ export default function Dashboard({
 
                 {/* 1C. TAMPILAN DASHBOARD: KEPALA TU */}
                 {activeRoleView === 'Kepala TU' && dashboardData.kepala_tu && (
-                    <KepalaTuDashboardView stats={dashboardData.kepala_tu} />
+                    <KepalaTuDashboardView user={user} stats={dashboardData.kepala_tu} />
                 )}
 
                 {/* TAMPILAN DASHBOARD: TATA KELOLA NON-KEUANGAN */}
@@ -383,6 +383,8 @@ export default function Dashboard({
                     <TeacherDashboardView
                         user={user}
                         guruData={dashboardData.guru}
+                        featureLms={featureLms}
+                        featureCbt={featureCbt}
                     />
                 )}
 
@@ -433,7 +435,7 @@ export default function Dashboard({
 
                 {/* 9. TAMPILAN DASHBOARD: GURU SUPPORT */}
                 {activeRoleView === 'Guru Support' && dashboardData.guru_support && (
-                    <SupportTeacherDashboardView stats={dashboardData.guru_support} />
+                    <SupportTeacherDashboardView user={user} stats={dashboardData.guru_support} />
                 )}
 
                 {/* 10. TAMPILAN DASHBOARD: MITRA LES */}

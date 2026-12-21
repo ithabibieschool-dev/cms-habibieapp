@@ -213,6 +213,49 @@ export default function CurriculumAssignmentBuilder({
         onChange((prev) => prev.filter((item) => item.subject_id !== subjectId));
     };
 
+    const groupedAssignments = useMemo(() => {
+        const groupsMap = new Map<
+            string,
+            {
+                key: string;
+                curriculumName: string;
+                categoryName: string;
+                categoryOrder: number;
+                items: AssignmentItem[];
+            }
+        >();
+
+        assignments.forEach((item) => {
+            const catId = item.curriculum_category_id ?? null;
+            const key = `${item.curriculum_id}::${catId ?? 'none'}`;
+            const catObj = catId
+                ? catalog.curriculumCategories.find((cc) => cc.id === catId)
+                : undefined;
+            const currObj = catalog.curriculums.find((c) => c.id === item.curriculum_id);
+
+            if (!groupsMap.has(key)) {
+                groupsMap.set(key, {
+                    key,
+                    curriculumName: item.curriculum_name || currObj?.name || 'Kurikulum',
+                    categoryName:
+                        item.curriculum_category_name ||
+                        catObj?.name ||
+                        'Umum / Tanpa Kategori Kurikulum',
+                    categoryOrder: catObj?.order ?? 9999,
+                    items: [],
+                });
+            }
+            groupsMap.get(key)!.items.push(item);
+        });
+
+        return Array.from(groupsMap.values()).sort((a, b) => {
+            if (a.categoryOrder !== b.categoryOrder) {
+                return a.categoryOrder - b.categoryOrder;
+            }
+            return a.categoryName.localeCompare(b.categoryName);
+        });
+    }, [assignments, catalog.curriculumCategories, catalog.curriculums]);
+
     return (
         <div className="space-y-5">
             {/* Form Cascade Pemilihan Kurikulum -> Topik */}
@@ -229,7 +272,7 @@ export default function CurriculumAssignmentBuilder({
                         <select
                             value={pickCurriculumId}
                             onChange={(e) => handleCurriculumChange(e.target.value)}
-                            className="w-full rounded-lg border-slate-300 text-xs focus:border-brand-primary focus:ring-brand-primary"
+                            className="w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] focus:border-brand-primary focus:ring-brand-primary"
                         >
                             <option value="">-- Pilih Kurikulum --</option>
                             {catalog.curriculums.map((c) => (
@@ -248,7 +291,7 @@ export default function CurriculumAssignmentBuilder({
                             value={pickCurrCatId}
                             onChange={(e) => handleCurrCatChange(e.target.value)}
                             disabled={!pickCurriculumId || filteredCurrCategories.length === 0}
-                            className="w-full rounded-lg border-slate-300 text-xs focus:border-brand-primary focus:ring-brand-primary disabled:bg-slate-100"
+                            className="w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] focus:border-brand-primary focus:ring-brand-primary disabled:bg-slate-100"
                         >
                             <option value="">
                                 {!pickCurriculumId
@@ -273,7 +316,7 @@ export default function CurriculumAssignmentBuilder({
                             value={pickSubCatId}
                             onChange={(e) => handleSubCatChange(e.target.value)}
                             disabled={!pickCurrCatId}
-                            className="w-full rounded-lg border-slate-300 text-xs focus:border-brand-primary focus:ring-brand-primary disabled:bg-slate-100"
+                            className="w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] focus:border-brand-primary focus:ring-brand-primary disabled:bg-slate-100"
                         >
                             <option value="">
                                 {!pickCurrCatId
@@ -296,7 +339,7 @@ export default function CurriculumAssignmentBuilder({
                             value={pickSubjectId}
                             onChange={(e) => handleSubjectChange(e.target.value)}
                             disabled={filteredSubjects.length === 0}
-                            className="w-full rounded-lg border-slate-300 text-xs focus:border-brand-primary focus:ring-brand-primary disabled:bg-slate-100"
+                            className="w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] focus:border-brand-primary focus:ring-brand-primary disabled:bg-slate-100"
                         >
                             <option value="">-- Pilih Mata Pelajaran --</option>
                             {filteredSubjects.map((s) => {
@@ -384,7 +427,7 @@ export default function CurriculumAssignmentBuilder({
                                 value={pickNotes}
                                 onChange={(e) => setPickNotes(e.target.value)}
                                 placeholder="Catatan khusus mapel ini (opsional)..."
-                                className="w-full rounded-lg border-slate-300 text-xs focus:border-brand-primary focus:ring-brand-primary"
+                                className="w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] focus:border-brand-primary focus:ring-brand-primary"
                             />
                         </div>
                     </div>
@@ -395,144 +438,171 @@ export default function CurriculumAssignmentBuilder({
                         type="button"
                         onClick={handleAddAssignment}
                         disabled={!pickCurriculumId || !pickSubjectId}
+                        className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[38px]"
                     >
                         + Tambahkan ke Daftar Pemetaan
                     </SecondaryButton>
                 </div>
             </div>
 
-            {/* Daftar Pemetaan */}
+            {/* Daftar Pemetaan Dikelompokkan per Kategori Kurikulum */}
             <div className="space-y-3">
-                <h4 className="text-sm font-bold text-slate-900">
-                    {listTitle} ({assignments.length} Mapel)
-                </h4>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-sm font-bold text-ink-main">
+                        {listTitle} ({assignments.length} Mapel)
+                    </h4>
+                    {groupedAssignments.length > 0 && (
+                        <span className="text-[11px] font-medium text-ink-muted">
+                            {groupedAssignments.length} Kategori Kurikulum
+                        </span>
+                    )}
+                </div>
 
                 {assignments.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">
+                    <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-ink-muted">
                         {emptyText}
                     </div>
                 ) : (
-                    <div className="space-y-2.5">
-                        {assignments.map((item) => {
-                            const subjectObj = catalog.subjects.find(
-                                (s) => s.id === item.subject_id
+                    <div className="space-y-4">
+                        {groupedAssignments.map((group) => {
+                            const groupTopicCount = group.items.reduce(
+                                (sum, it) => sum + it.topic_ids.length,
+                                0
                             );
-                            const availableTopics = subjectObj?.topics ?? [];
-                            const isExpanded = expandedSubjectId === item.subject_id;
 
                             return (
                                 <div
-                                    key={item.subject_id}
-                                    className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5"
+                                    key={group.key}
+                                    className="rounded-2xl border border-line-subtle bg-white overflow-hidden shadow-2xs"
                                 >
-                                    <div className="flex flex-wrap items-start justify-between gap-2">
-                                        <div className="space-y-0.5">
-                                            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-slate-500">
-                                                <span>{item.curriculum_name || 'Kurikulum'}</span>
-                                                {item.curriculum_category_name && (
-                                                    <>
-                                                        <span>›</span>
-                                                        <span>{item.curriculum_category_name}</span>
-                                                    </>
-                                                )}
-                                                {item.subject_category_name && (
-                                                    <>
-                                                        <span>›</span>
-                                                        <span>{item.subject_category_name}</span>
-                                                    </>
-                                                )}
-                                            </div>
-                                            <h5 className="text-sm font-bold text-slate-900">
-                                                {item.subject_name}{' '}
-                                                {item.subject_code ? (
-                                                    <span className="text-xs font-normal text-slate-500">
-                                                        ({item.subject_code})
-                                                    </span>
-                                                ) : null}
+                                    {/* Header Kelompok Kategori Kurikulum */}
+                                    <div className="px-4 py-3 bg-brand-light/60 border-b border-brand-sky/70 flex flex-wrap items-center justify-between gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="px-2 py-0.5 rounded-md bg-white border border-brand-sky text-[10px] font-bold text-brand-primary">
+                                                {group.curriculumName}
+                                            </span>
+                                            <h5 className="text-xs sm:text-sm font-bold text-ink-main">
+                                                {group.categoryName}
                                             </h5>
-                                            {item.notes && (
-                                                <p className="text-[11px] text-slate-500 italic">
-                                                    Catatan: {item.notes}
-                                                </p>
-                                            )}
                                         </div>
-
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setExpandedSubjectId(
-                                                        isExpanded ? null : item.subject_id
-                                                    )
-                                                }
-                                                className="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
-                                            >
-                                                {isExpanded
-                                                    ? 'Tutup Edit Topik'
-                                                    : `Atur Topik (${item.topic_ids.length})`}
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveAssignment(item.subject_id)}
-                                                className="px-2.5 py-1 rounded-lg border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
-                                            >
-                                                Hapus
-                                            </button>
-                                        </div>
+                                        <span className="px-2.5 py-0.5 rounded-full bg-white border border-line-subtle text-[10px] font-bold text-ink-muted">
+                                            {group.items.length} Mapel &bull; {groupTopicCount} Topik
+                                        </span>
                                     </div>
 
-                                    {!isExpanded && item.topic_ids.length > 0 && (
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {availableTopics
-                                                .filter((t) => item.topic_ids.includes(t.id))
-                                                .map((t) => (
-                                                    <span
-                                                        key={t.id}
-                                                        className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[11px] font-medium text-sky-900"
-                                                    >
-                                                        {t.name}
-                                                    </span>
-                                                ))}
-                                        </div>
-                                    )}
+                                    {/* Daftar Mata Pelajaran dalam Kategori Kurikulum ini */}
+                                    <div className="divide-y divide-line-subtle">
+                                        {group.items.map((item) => {
+                                            const subjectObj = catalog.subjects.find(
+                                                (s) => s.id === item.subject_id
+                                            );
+                                            const availableTopics = subjectObj?.topics ?? [];
+                                            const isExpanded = expandedSubjectId === item.subject_id;
 
-                                    {isExpanded && (
-                                        <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                            {availableTopics.length === 0 ? (
-                                                <p className="text-xs text-slate-500 col-span-2">
-                                                    Tidak ada topik tersedia untuk mata pelajaran ini.
-                                                </p>
-                                            ) : (
-                                                availableTopics.map((topic) => {
-                                                    const checked = item.topic_ids.includes(topic.id);
-                                                    return (
-                                                        <label
-                                                            key={topic.id}
-                                                            className="flex items-start gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs cursor-pointer"
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={checked}
-                                                                onChange={() =>
-                                                                    handleToggleDraftTopic(
-                                                                        item.subject_id,
-                                                                        topic.id
+                                            return (
+                                                <div key={item.subject_id} className="p-3.5 sm:p-4 space-y-2.5">
+                                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                                                        <div className="space-y-1 min-w-0">
+                                                            {item.subject_category_name && (
+                                                                <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-ink-muted">
+                                                                    {item.subject_category_name}
+                                                                </span>
+                                                            )}
+                                                            <h6 className="text-sm font-bold text-ink-main">
+                                                                {item.subject_name}{' '}
+                                                                {item.subject_code ? (
+                                                                    <span className="text-xs font-normal text-ink-muted">
+                                                                        ({item.subject_code})
+                                                                    </span>
+                                                                ) : null}
+                                                            </h6>
+                                                            {item.notes && (
+                                                                <p className="text-[11px] text-ink-muted italic">
+                                                                    Catatan: {item.notes}
+                                                                </p>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="flex items-center gap-2 shrink-0">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setExpandedSubjectId(
+                                                                        isExpanded ? null : item.subject_id
                                                                     )
                                                                 }
-                                                                className="mt-0.5 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
-                                                            />
-                                                            <span>
-                                                                {topic.name}
-                                                                {topic.grade_level_name
-                                                                    ? ` (${topic.grade_level_name})`
-                                                                    : ''}
-                                                            </span>
-                                                        </label>
-                                                    );
-                                                })
-                                            )}
-                                        </div>
-                                    )}
+                                                                className="flex-1 sm:flex-initial justify-center px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-lg border border-line-subtle text-xs sm:text-[11px] font-semibold text-ink-main hover:bg-slate-50 transition"
+                                                            >
+                                                                {isExpanded
+                                                                    ? 'Tutup Edit Topik'
+                                                                    : `Atur Topik (${item.topic_ids.length})`}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleRemoveAssignment(item.subject_id)}
+                                                                className="px-3 py-1.5 min-h-[38px] sm:min-h-0 rounded-lg border border-rose-200 text-xs sm:text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition"
+                                                            >
+                                                                Hapus
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    {!isExpanded && item.topic_ids.length > 0 && (
+                                                        <div className="flex flex-wrap gap-1.5">
+                                                            {availableTopics
+                                                                .filter((t) => item.topic_ids.includes(t.id))
+                                                                .map((t) => (
+                                                                    <span
+                                                                        key={t.id}
+                                                                        className="px-2 py-0.5 rounded-md bg-brand-light border border-brand-sky text-[11px] font-medium text-brand-dark"
+                                                                    >
+                                                                        {t.name}
+                                                                    </span>
+                                                                ))}
+                                                        </div>
+                                                    )}
+
+                                                    {isExpanded && (
+                                                        <div className="pt-2 border-t border-line-subtle grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                            {availableTopics.length === 0 ? (
+                                                                <p className="text-xs text-ink-muted col-span-2">
+                                                                    Tidak ada topik tersedia untuk mata pelajaran ini.
+                                                                </p>
+                                                            ) : (
+                                                                availableTopics.map((topic) => {
+                                                                    const checked = item.topic_ids.includes(topic.id);
+                                                                    return (
+                                                                        <label
+                                                                            key={topic.id}
+                                                                            className="flex items-start gap-2.5 p-2.5 rounded-lg border border-line-subtle hover:bg-slate-50 text-xs cursor-pointer"
+                                                                        >
+                                                                            <input
+                                                                                type="checkbox"
+                                                                                checked={checked}
+                                                                                onChange={() =>
+                                                                                    handleToggleDraftTopic(
+                                                                                        item.subject_id,
+                                                                                        topic.id
+                                                                                    )
+                                                                                }
+                                                                                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-primary focus:ring-brand-primary"
+                                                                            />
+                                                                            <span>
+                                                                                {topic.name}
+                                                                                {topic.grade_level_name
+                                                                                    ? ` (${topic.grade_level_name})`
+                                                                                    : ''}
+                                                                            </span>
+                                                                        </label>
+                                                                    );
+                                                                })
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             );
                         })}

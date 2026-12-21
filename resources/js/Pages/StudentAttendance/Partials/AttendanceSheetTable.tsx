@@ -6,7 +6,7 @@ import React, { useState } from 'react';
 export interface StudentAttendanceRow {
     [key: string]: string | number | null | undefined;
     student_id: number;
-    status: AttendanceStatus;
+    status: AttendanceStatus | null;
     check_in: string;
     notes: string;
 }
@@ -205,20 +205,21 @@ export default function AttendanceSheetTable({
                             filteredStudents.map((student, idx) => {
                                 const currentRow = rows[student.id] || {
                                     student_id: student.id,
-                                    status: 'hadir',
+                                    status: null,
                                     check_in: attendanceType === 'harian' ? '07:00' : '',
                                     notes: '',
                                 };
 
+                                const isUnmarked = !currentRow.status;
                                 const isHadir = currentRow.status === 'hadir';
                                 const isTerlambat = currentRow.status === 'terlambat';
-                                const needsReason = !isHadir;
+                                const needsReason = !isUnmarked && !isHadir;
 
                                 return (
                                     <tr
                                         key={student.id}
                                         className={`transition hover:bg-gray-50/80 ${
-                                            !isHadir
+                                            needsReason
                                                 ? currentRow.status === 'terlambat'
                                                     ? 'bg-amber-50/20'
                                                     : currentRow.status === 'izin'
@@ -294,7 +295,11 @@ export default function AttendanceSheetTable({
 
                                         {/* Smart Details: Time & Notes */}
                                         <td className="py-3 pr-4 pl-3">
-                                            {isHadir ? (
+                                            {isUnmarked ? (
+                                                <span className="text-[11px] italic text-gray-400">
+                                                    Belum diabsen
+                                                </span>
+                                            ) : isHadir ? (
                                                 <div className="flex items-center gap-2">
                                                     {attendanceType === 'harian' ? (
                                                         editingTimeId === student.id ? (
@@ -379,7 +384,7 @@ export default function AttendanceSheetTable({
                                                     </div>
 
                                                     {/* Contextual quick tags */}
-                                                    {needsReason && quickReasonTags[currentRow.status]?.length > 0 && !currentRow.notes && (
+                                                    {needsReason && currentRow.status && quickReasonTags[currentRow.status]?.length > 0 && !currentRow.notes && (
                                                         <div className="flex flex-wrap items-center gap-1">
                                                             <span className="text-[10px] text-gray-400">Pilih cepat:</span>
                                                             {quickReasonTags[currentRow.status].map((tag) => (

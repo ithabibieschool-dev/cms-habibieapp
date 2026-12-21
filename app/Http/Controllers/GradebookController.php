@@ -34,24 +34,33 @@ class GradebookController extends Controller
         $classQuery = SchoolClass::with(['gradeLevel', 'academicYear'])->orderBy('name');
         $subjectQuery = Subject::where('is_active', true)->orderBy('name');
 
-        if ($isRestricted && $employee) {
-            $allowedClassIds = $employee->getAuthorizedClassIds();
-            $allowedSubjectIds = $employee->getAuthorizedSubjectIds();
-
-            $classQuery->whereIn('id', $allowedClassIds);
-            $subjectQuery->whereIn('id', $allowedSubjectIds);
+        if ($isRestricted) {
+            $allowedClassIds = $employee ? $employee->getAuthorizedClassIds() : [];
+            $classQuery->whereIn('id', $allowedClassIds ?: [0]);
         }
 
         $classes = $classQuery->get();
-        $subjects = $subjectQuery->get(['id', 'code', 'name', 'type']);
-
-        $semesters = Semester::with('academicYear')->orderBy('id')->get();
-        $activeSemester = $semesters->firstWhere('is_active', true) ?? $semesters->first();
 
         $selectedClassId = (int) $request->query('class_id', 0);
         if ($classes->isNotEmpty() && (!$selectedClassId || !$classes->contains('id', $selectedClassId))) {
             $selectedClassId = $classes->first()->id;
         }
+
+        if ($isRestricted) {
+            if ($employee && $selectedClassId > 0) {
+                if (!$employee->isHomeroomTeacherOf($selectedClassId)) {
+                    $allowedSubjectIds = $employee->getAuthorizedSubjectIds($selectedClassId);
+                    $subjectQuery->whereIn('id', $allowedSubjectIds ?: [0]);
+                }
+            } else {
+                $subjectQuery->whereRaw('1 = 0');
+            }
+        }
+
+        $subjects = $subjectQuery->get(['id', 'code', 'name', 'type']);
+
+        $semesters = Semester::with('academicYear')->orderBy('id')->get();
+        $activeSemester = $semesters->firstWhere('is_active', true) ?? $semesters->first();
 
         $selectedSubjectId = (int) $request->query('subject_id', 0);
         if ($subjects->isNotEmpty() && (!$selectedSubjectId || !$subjects->contains('id', $selectedSubjectId))) {
@@ -68,7 +77,11 @@ class GradebookController extends Controller
             ->get(['id', 'name']);
 
         $gradebookData = null;
-        if ($selectedClassId > 0 && $selectedSubjectId > 0) {
+        if (
+            $selectedClassId > 0 &&
+            $selectedSubjectId > 0 &&
+            (!$isRestricted || ($employee && $employee->canManageGradeFor($selectedClassId, $selectedSubjectId)))
+        ) {
             $gradebookData = $this->gradebookService->getGradebook(
                 $selectedClassId,
                 $selectedSubjectId,
@@ -100,7 +113,7 @@ class GradebookController extends Controller
 
         if ($user?->isRestrictedTeacher()) {
             $employee = $user->employee;
-            if (!$employee || !$employee->canTeachSubjectInClass($classId, $subjectId)) {
+            if (!$employee || !$employee->canManageGradeFor($classId, $subjectId)) {
                 abort(403, 'Anda tidak memiliki hak akses untuk menambah komponen nilai pada rombel/mata pelajaran ini.');
             }
         }
@@ -123,7 +136,7 @@ class GradebookController extends Controller
         $user = $request->user();
         if ($user?->isRestrictedTeacher()) {
             $employee = $user->employee;
-            if (!$employee || !$employee->canTeachSubjectInClass((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
+            if (!$employee || !$employee->canManageGradeFor((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
                 abort(403, 'Anda tidak memiliki hak akses untuk mengubah komponen nilai ini.');
             }
         }
@@ -141,7 +154,7 @@ class GradebookController extends Controller
         $user = auth()->user();
         if ($user?->isRestrictedTeacher()) {
             $employee = $user->employee;
-            if (!$employee || !$employee->canTeachSubjectInClass((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
+            if (!$employee || !$employee->canManageGradeFor((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
                 abort(403, 'Anda tidak memiliki hak akses untuk menghapus komponen nilai ini.');
             }
         }
@@ -159,7 +172,7 @@ class GradebookController extends Controller
         $user = $request->user();
         if ($user?->isRestrictedTeacher()) {
             $employee = $user->employee;
-            if (!$employee || !$employee->canTeachSubjectInClass((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
+            if (!$employee || !$employee->canManageGradeFor((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
                 abort(403, 'Anda tidak memiliki hak akses untuk menginput nilai pada rombel/mata pelajaran ini.');
             }
         }
@@ -180,7 +193,7 @@ class GradebookController extends Controller
         $user = $request->user();
         if ($user?->isRestrictedTeacher()) {
             $employee = $user->employee;
-            if (!$employee || !$employee->canTeachSubjectInClass((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
+            if (!$employee || !$employee->canManageGradeFor((int) $assessment->school_class_id, (int) $assessment->subject_id)) {
                 abort(403, 'Anda tidak memiliki hak akses untuk menyinkronkan kehadiran pada mata pelajaran ini.');
             }
         }

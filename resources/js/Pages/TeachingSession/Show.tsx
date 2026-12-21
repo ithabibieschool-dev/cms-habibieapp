@@ -12,15 +12,31 @@ import { FormEventHandler, useEffect, useMemo, useState } from 'react';
 type AttendanceStatus = 'hadir' | 'terlambat' | 'izin' | 'sakit' | 'alpa';
 
 interface SheetStudentRow {
-    student_id: number;
+    id: number;
+    student_id?: number;
     nisn?: string | null;
+    nis?: string | null;
     name: string;
     gender?: string | null;
+    learning_type?: string | null;
     enrollment_type?: string | null;
-    status: AttendanceStatus | null;
+    attendance?: {
+        id: number;
+        status: AttendanceStatus;
+        check_in?: string | null;
+        notes?: string | null;
+        session_name?: string | null;
+    } | null;
+    status?: AttendanceStatus | null;
     check_in?: string | null;
     notes?: string | null;
 }
+
+const getStudentId = (s: SheetStudentRow): number => s.student_id ?? s.id;
+const getStudentStatus = (s: SheetStudentRow): AttendanceStatus | null =>
+    s.attendance?.status ?? s.status ?? null;
+const getStudentNotes = (s: SheetStudentRow): string =>
+    s.attendance?.notes ?? s.notes ?? '';
 
 interface SheetData {
     students: SheetStudentRow[];
@@ -87,6 +103,22 @@ interface AssignmentRecord {
     created_at: string;
 }
 
+interface AttendanceHistoryRecord {
+    student_id: number;
+    student_name: string;
+    status: AttendanceStatus;
+    notes?: string | null;
+}
+
+interface AttendanceHistorySession {
+    date: string;
+    date_formatted: string;
+    total: number;
+    counts: Record<AttendanceStatus, number>;
+    recorded_by?: string | null;
+    records: AttendanceHistoryRecord[];
+}
+
 interface Props {
     schedule: TeachingScheduleItem;
     sessionDate: string;
@@ -98,6 +130,7 @@ interface Props {
     todayJournal: JournalRecord | null;
     evaluationCriteria?: EvaluationCriterionRecord[];
     recentJournals: JournalRecord[];
+    attendanceHistory?: AttendanceHistorySession[];
     materials: MaterialRecord[];
     assignments: AssignmentRecord[];
     defaultDurationHours: number;
@@ -152,6 +185,7 @@ export default function TeachingSessionShow({
     todayJournal,
     evaluationCriteria = [],
     recentJournals,
+    attendanceHistory = [],
     materials,
     assignments,
     defaultDurationHours,
@@ -159,60 +193,77 @@ export default function TeachingSessionShow({
     const { flash } = usePage<PageProps>().props;
     const [activeTab, setActiveTab] = useState<'attendance' | 'journal' | 'resources'>('attendance');
     const [showTopicModal, setShowTopicModal] = useState(false);
+    const [expandedAttendanceDate, setExpandedAttendanceDate] = useState<string | null>(null);
 
     // State Absensi Siswa
     const [attendanceRows, setAttendanceRows] = useState<
-        Record<number, { status: AttendanceStatus; notes: string }>
+        Record<number, { status: AttendanceStatus | null; notes: string }>
     >({});
     const [savingAttendance, setSavingAttendance] = useState(false);
     const [markingAll, setMarkingAll] = useState(false);
 
     useEffect(() => {
-        const next: Record<number, { status: AttendanceStatus; notes: string }> = {};
+        const next: Record<number, { status: AttendanceStatus | null; notes: string }> = {};
         (sheetData?.students || []).forEach((s) => {
-            next[s.student_id] = {
-                status: s.status || 'hadir',
-                notes: s.notes || '',
+            const sid = getStudentId(s);
+            next[sid] = {
+                status: getStudentStatus(s),
+                notes: getStudentNotes(s),
             };
         });
         setAttendanceRows(next);
     }, [sheetData]);
 
     const hasSavedAttendance = useMemo(
-        () => (sheetData?.students || []).some((s) => Boolean(s.status)),
+        () => (sheetData?.students || []).some((s) => Boolean(getStudentStatus(s))),
         [sheetData]
     );
 
     const attendanceCounts = useMemo(() => {
-        const counts: Record<AttendanceStatus, number> = {
+        const counts: Record<AttendanceStatus | 'belum', number> = {
             hadir: 0,
             terlambat: 0,
             izin: 0,
             sakit: 0,
             alpa: 0,
+            belum: 0,
         };
         Object.values(attendanceRows).forEach((row) => {
-            if (counts[row.status] !== undefined) {
+            if (row.status && counts[row.status] !== undefined) {
                 counts[row.status]++;
+            } else {
+                counts.belum++;
             }
         });
         return counts;
     }, [attendanceRows]);
 
+    const markedAttendanceCount = useMemo(
+        () => Object.values(attendanceRows).filter((row) => Boolean(row.status)).length,
+        [attendanceRows]
+    );
+
     const handleSaveAttendance = () => {
-        const payload = (sheetData?.students || []).map((s) => ({
-            student_id: s.student_id,
-            status: attendanceRows[s.student_id]?.status || 'hadir',
-            notes: attendanceRows[s.student_id]?.notes || '',
-        }));
+        const payload = (sheetData?.students || [])
+            .filter((s) => Boolean(attendanceRows[getStudentId(s)]?.status))
+            .map((s) => {
+                const sid = getStudentId(s);
+                return {
+                    student_id: sid,
+                    status: attendanceRows[sid]!.status as AttendanceStatus,
+                    notes: attendanceRows[sid]?.notes || '',
+                };
+            });
+        if (payload.length === 0) return;
         setSavingAttendance(true);
         router.post(
-            route('student-attendances.bulk-store'),
+            route('student-attendances.bulk'),
             {
                 school_class_id: schedule.school_class_id,
                 date: sessionDate,
                 attendance_type: 'mapel',
                 subject_id: schedule.subject_id,
+                session_name: 'Sesi Mapel',
                 attendances: payload,
             },
             {
@@ -281,7 +332,7 @@ export default function TeachingSessionShow({
             evaluationCriteria.forEach((c) => {
                 criteriaMap[c.id] = { score: 80, notes: '' };
             });
-            next[s.student_id] = {
+            next[getStudentId(s)] = {
                 included: true,
                 achievement_tag: 'paham_mandiri',
                 comprehension_score: 80,
@@ -332,9 +383,10 @@ export default function TeachingSessionShow({
         e.preventDefault();
         const evaluationsPayload = includeStudentEvals
             ? (sheetData?.students || [])
-                  .filter((s) => studentEvals[s.student_id]?.included !== false)
+                  .filter((s) => studentEvals[getStudentId(s)]?.included !== false)
                   .map((s) => {
-                      const ev = studentEvals[s.student_id];
+                      const sid = getStudentId(s);
+                      const ev = studentEvals[sid];
                       const criteriaScores =
                           evaluationCriteria.length > 0 && ev
                               ? evaluationCriteria.map((c) => ({
@@ -344,7 +396,7 @@ export default function TeachingSessionShow({
                                 }))
                               : undefined;
                       return {
-                          student_id: s.student_id,
+                          student_id: sid,
                           achievement_tag: ev?.achievement_tag || 'paham_mandiri',
                           comprehension_score: ev?.comprehension_score ?? 80,
                           formal_narrative: ev?.formal_narrative || '',
@@ -374,28 +426,31 @@ export default function TeachingSessionShow({
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start sm:items-center gap-3">
                         <Link
                             href={route('dashboard')}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                            className="inline-flex items-center justify-center gap-1 rounded-xl border border-line-subtle bg-white px-3 py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold text-ink-main hover:bg-brand-light hover:text-brand-primary transition shrink-0"
                         >
-                            &larr; Kembali
+                            &larr; <span className="hidden sm:inline">Kembali</span>
                         </Link>
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900 leading-tight">
-                                Ruang Mengajar: {schedule.subject?.name} — Kelas {schedule.school_class?.name}
+                        <div className="min-w-0">
+                            <h2 className="text-base sm:text-lg font-bold text-ink-main leading-tight">
+                                {schedule.subject?.name} &mdash; Kelas {schedule.school_class?.name}
                             </h2>
-                            <p className="text-xs text-slate-500">
-                                {sessionDateFormatted} • {schedule.start_time.substring(0, 5)} - {schedule.end_time.substring(0, 5)} WIB
+                            <p className="text-xs text-ink-muted mt-0.5">
+                                {sessionDateFormatted} &bull; {schedule.start_time.substring(0, 5)} - {schedule.end_time.substring(0, 5)} WIB
                                 {schedule.room ? ` • Ruang ${schedule.room}` : ''}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <label className="text-xs font-semibold text-slate-500">Tanggal Sesi:</label>
+                    <div className="flex items-center justify-between sm:justify-end gap-2">
+                        <label htmlFor="session_date_picker" className="text-xs font-semibold text-ink-muted shrink-0">
+                            Tanggal Sesi:
+                        </label>
                         <input
+                            id="session_date_picker"
                             type="date"
                             value={sessionDate}
                             onChange={(e) => {
@@ -404,7 +459,7 @@ export default function TeachingSessionShow({
                                     date: e.target.value,
                                 });
                             }}
-                            className="rounded-xl border-slate-300 text-xs font-semibold text-slate-700 shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                            className="w-full sm:w-auto rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-semibold text-ink-main shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                         />
                     </div>
                 </div>
@@ -412,7 +467,7 @@ export default function TeachingSessionShow({
         >
             <Head title={`Buka Kelas - ${schedule.subject?.name} (${schedule.school_class?.name})`} />
 
-            <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl space-y-4 sm:space-y-5 px-4 py-4 sm:py-6 sm:px-6 lg:px-8">
                 {flash?.success && (
                     <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
                         {flash.success}
@@ -425,129 +480,141 @@ export default function TeachingSessionShow({
                 )}
 
                 {/* Header Kontekstual: Topik Minggu Ini & Status Progres Sesi */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div className="lg:col-span-2 rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/80 via-white to-sky-50/70 p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="lg:col-span-2 rounded-2xl border border-brand-sky bg-gradient-to-r from-brand-light/70 via-white to-sky-50/70 p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-1">
-                            <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">
+                            <span className="inline-flex items-center rounded-full bg-brand-light border border-brand-sky px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-primary">
                                 Topik Pembelajaran Minggu Ini ({weekStart})
                             </span>
-                            <h3 className="text-sm font-bold text-slate-900">
+                            <h3 className="text-sm font-bold text-ink-main">
                                 {activeTopicText || 'Topik minggu ini belum diatur'}
                             </h3>
                             {weeklyTopic?.notes && (
-                                <p className="text-xs text-slate-600">{weeklyTopic.notes}</p>
+                                <p className="text-xs text-ink-muted">{weeklyTopic.notes}</p>
                             )}
                         </div>
                         <button
                             type="button"
                             onClick={() => setShowTopicModal(true)}
-                            className="shrink-0 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 shadow-2xs hover:bg-indigo-50"
+                            className="w-full sm:w-auto justify-center inline-flex items-center shrink-0 rounded-xl border border-brand-sky bg-white px-3.5 py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold text-brand-primary shadow-2xs hover:bg-brand-light transition"
                         >
                             {weeklyTopic ? 'Ubah Topik Minggu Ini' : '+ Atur Topik Minggu Ini'}
                         </button>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs flex flex-col justify-center gap-2">
-                        <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    <div className="rounded-2xl border border-line-subtle bg-white p-4 shadow-2xs flex flex-col justify-center gap-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
                             Status Administrasi Sesi
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                             <span
-                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                                     hasSavedAttendance
                                         ? 'bg-emerald-100 text-emerald-800'
                                         : 'bg-amber-100 text-amber-800'
                                 }`}
                             >
-                                {hasSavedAttendance ? '✓ Absensi Tersimpan' : '• Absensi Belum Diisi'}
+                                {hasSavedAttendance ? 'Absensi Tersimpan' : 'Absensi Belum Diisi'}
                             </span>
                             <span
-                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                                     todayJournal
                                         ? 'bg-emerald-100 text-emerald-800'
                                         : 'bg-amber-100 text-amber-800'
                                 }`}
                             >
-                                {todayJournal ? '✓ Jurnal Terisi' : '• Jurnal Belum Diisi'}
+                                {todayJournal ? 'Jurnal Terisi' : 'Jurnal Belum Diisi'}
                             </span>
                         </div>
                     </div>
                 </div>
 
-                {/* Tab Navigation */}
-                <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+                {/* Tab Navigation (Mobile Horizontal Scroll / Segmented) */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-line-subtle">
                     <button
                         type="button"
                         onClick={() => setActiveTab('attendance')}
-                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                        className={`shrink-0 rounded-xl px-4 py-2.5 min-h-[44px] sm:min-h-[38px] text-xs font-bold transition ${
                             activeTab === 'attendance'
-                                ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                ? 'bg-brand-primary text-white shadow-xs'
+                                : 'bg-white text-ink-muted border border-line-subtle hover:bg-slate-50 hover:text-ink-main'
                         }`}
                     >
-                        1. Absensi Siswa ({sheetData?.students?.length || 0})
+                        1. Absensi ({sheetData?.students?.length || 0})
                     </button>
                     <button
                         type="button"
                         onClick={() => setActiveTab('journal')}
-                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                        className={`shrink-0 rounded-xl px-4 py-2.5 min-h-[44px] sm:min-h-[38px] text-xs font-bold transition inline-flex items-center gap-1.5 ${
                             activeTab === 'journal'
-                                ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                ? 'bg-brand-primary text-white shadow-xs'
+                                : 'bg-white text-ink-muted border border-line-subtle hover:bg-slate-50 hover:text-ink-main'
                         }`}
                     >
-                        2. Jurnal Mengajar {todayJournal ? '✓' : ''}
+                        <span>2. Jurnal Mengajar</span>
+                        {todayJournal && (
+                            <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                                activeTab === 'journal' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+                            }`}>
+                                Terisi
+                            </span>
+                        )}
                     </button>
                     <button
                         type="button"
                         onClick={() => setActiveTab('resources')}
-                        className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                        className={`shrink-0 rounded-xl px-4 py-2.5 min-h-[44px] sm:min-h-[38px] text-xs font-bold transition ${
                             activeTab === 'resources'
-                                ? 'bg-indigo-600 text-white shadow-xs'
-                                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                                ? 'bg-brand-primary text-white shadow-xs'
+                                : 'bg-white text-ink-muted border border-line-subtle hover:bg-slate-50 hover:text-ink-main'
                         }`}
                     >
-                        3. Materi, Tugas &amp; Riwayat ({recentJournals.length})
+                        3. Materi &amp; Riwayat ({recentJournals.length})
                     </button>
                 </div>
 
                 {/* TAB 1: ABSENSI SISWA */}
                 {activeTab === 'attendance' && (
-                    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-5 py-3.5">
-                            <div className="flex flex-wrap items-center gap-2 text-xs">
-                                <span className="font-bold text-slate-700">Rekap Sesi:</span>
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                    <div className="rounded-2xl border border-line-subtle bg-white shadow-2xs overflow-hidden">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line-subtle bg-slate-50/80 px-4 sm:px-5 py-3.5">
+                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+                                <span className="font-bold text-ink-main">Rekap:</span>
+                                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800">
                                     Hadir: {attendanceCounts.hadir}
                                 </span>
-                                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-800">
                                     Terlambat: {attendanceCounts.terlambat}
                                 </span>
-                                <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">
+                                <span className="rounded-full bg-sky-100 px-2.5 py-0.5 font-semibold text-sky-800">
                                     Izin: {attendanceCounts.izin}
                                 </span>
-                                <span className="rounded-full bg-indigo-100 px-2 py-0.5 font-semibold text-indigo-800">
+                                <span className="rounded-full bg-brand-light px-2.5 py-0.5 font-semibold text-brand-primary">
                                     Sakit: {attendanceCounts.sakit}
                                 </span>
-                                <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-800">
+                                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-800">
                                     Alpa: {attendanceCounts.alpa}
                                 </span>
+                                {attendanceCounts.belum > 0 && (
+                                    <span className="rounded-full bg-slate-200 px-2.5 py-0.5 font-semibold text-slate-700">
+                                        Belum: {attendanceCounts.belum}
+                                    </span>
+                                )}
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                                 <SecondaryButton
                                     type="button"
                                     disabled={markingAll || !(sheetData?.students?.length)}
                                     onClick={handleMarkAllPresent}
-                                    className="text-xs"
+                                    className="justify-center min-h-[44px] sm:min-h-[36px] text-xs"
                                 >
                                     {markingAll ? 'Memproses...' : 'Hadir Semua'}
                                 </SecondaryButton>
                                 <PrimaryButton
                                     type="button"
-                                    disabled={savingAttendance || !(sheetData?.students?.length)}
+                                    disabled={savingAttendance || markedAttendanceCount === 0}
                                     onClick={handleSaveAttendance}
-                                    className="text-xs"
+                                    className="justify-center min-h-[44px] sm:min-h-[36px] text-xs"
                                 >
                                     {savingAttendance ? 'Menyimpan...' : 'Simpan Absensi'}
                                 </PrimaryButton>
@@ -555,92 +622,168 @@ export default function TeachingSessionShow({
                         </div>
 
                         {sheetData?.students?.length ? (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-xs">
-                                    <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
-                                        <tr>
-                                            <th className="px-4 py-3 w-10">#</th>
-                                            <th className="px-4 py-3">Siswa</th>
-                                            <th className="px-4 py-3">Status Kehadiran</th>
-                                            <th className="px-4 py-3">Catatan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100">
-                                        {sheetData.students.map((student, idx) => {
-                                            const current = attendanceRows[student.student_id] || {
-                                                status: 'hadir' as AttendanceStatus,
-                                                notes: '',
-                                            };
-                                            return (
-                                                <tr key={student.student_id} className="hover:bg-slate-50/60">
-                                                    <td className="px-4 py-3 font-mono text-slate-400">
-                                                        {idx + 1}
-                                                    </td>
-                                                    <td className="px-4 py-3">
-                                                        <div className="font-bold text-slate-900">
-                                                            {student.name}
+                            <>
+                                {/* Tampilan Kartu Mobile (< md) */}
+                                <div className="md:hidden divide-y divide-line-subtle">
+                                    {sheetData.students.map((student, idx) => {
+                                        const sid = getStudentId(student);
+                                        const current = attendanceRows[sid] || {
+                                            status: null,
+                                            notes: '',
+                                        };
+                                        return (
+                                            <div key={sid} className="p-4 space-y-3">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div>
+                                                        <div className="text-sm font-bold text-ink-main">
+                                                            {idx + 1}. {student.name}
                                                         </div>
-                                                        <div className="text-[11px] text-slate-500">
+                                                        <div className="text-[11px] text-ink-muted mt-0.5">
                                                             {student.nisn ? `NISN: ${student.nisn}` : 'Siswa'}
                                                             {student.enrollment_type === 'cross_class' && (
-                                                                <span className="ml-1.5 rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+                                                                <span className="ml-1.5 rounded bg-brand-light px-1.5 py-0.5 text-[10px] font-semibold text-brand-primary">
                                                                     Lintas Kelas
                                                                 </span>
                                                             )}
                                                         </div>
-                                                    </td>
-                                                    <td className="px-4 py-3">
-                                                        <div className="flex flex-wrap gap-1.5">
-                                                            {STATUS_OPTIONS.map((opt) => {
-                                                                const isSelected = current.status === opt.value;
-                                                                return (
-                                                                    <button
-                                                                        key={opt.value}
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                            setAttendanceRows((prev) => ({
-                                                                                ...prev,
-                                                                                [student.student_id]: {
-                                                                                    ...current,
-                                                                                    status: opt.value,
-                                                                                },
-                                                                            }))
-                                                                        }
-                                                                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                                                                            isSelected ? opt.activeClass : opt.idleClass
-                                                                        }`}
-                                                                    >
-                                                                        {opt.label}
-                                                                    </button>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-4 py-3 min-w-[200px]">
-                                                        <input
-                                                            type="text"
-                                                            value={current.notes}
-                                                            onChange={(e) =>
-                                                                setAttendanceRows((prev) => ({
-                                                                    ...prev,
-                                                                    [student.student_id]: {
-                                                                        ...current,
-                                                                        notes: e.target.value,
-                                                                    },
-                                                                }))
-                                                            }
-                                                            placeholder="Catatan opsional..."
-                                                            className="w-full rounded-lg border-slate-200 text-xs focus:border-indigo-500 focus:ring-indigo-500"
-                                                        />
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
-                            </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="grid grid-cols-3 gap-1.5">
+                                                    {STATUS_OPTIONS.map((opt) => {
+                                                        const isSelected = current.status === opt.value;
+                                                        return (
+                                                            <button
+                                                                key={opt.value}
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setAttendanceRows((prev) => ({
+                                                                        ...prev,
+                                                                        [sid]: {
+                                                                            ...current,
+                                                                            status: opt.value,
+                                                                        },
+                                                                    }))
+                                                                }
+                                                                className={`rounded-xl border px-2.5 py-2 min-h-[40px] text-xs font-semibold transition ${
+                                                                    isSelected ? opt.activeClass : opt.idleClass
+                                                                }`}
+                                                            >
+                                                                {opt.label}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                <input
+                                                    type="text"
+                                                    value={current.notes}
+                                                    onChange={(e) =>
+                                                        setAttendanceRows((prev) => ({
+                                                            ...prev,
+                                                            [sid]: {
+                                                                ...current,
+                                                                notes: e.target.value,
+                                                            },
+                                                        }))
+                                                    }
+                                                    placeholder="Catatan opsional..."
+                                                    className="w-full rounded-xl border-slate-200 text-base sm:text-xs min-h-[42px] focus:border-brand-primary focus:ring-brand-primary"
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Tampilan Tabel Desktop (>= md) */}
+                                <div className="hidden md:block overflow-x-auto">
+                                    <table className="w-full text-left text-xs">
+                                        <thead className="border-b border-line-subtle bg-slate-50 text-[11px] font-bold uppercase text-ink-muted">
+                                            <tr>
+                                                <th className="px-4 py-3 w-10">#</th>
+                                                <th className="px-4 py-3">Siswa</th>
+                                                <th className="px-4 py-3">Status Kehadiran</th>
+                                                <th className="px-4 py-3">Catatan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-line-subtle">
+                                            {sheetData.students.map((student, idx) => {
+                                                const sid = getStudentId(student);
+                                                const current = attendanceRows[sid] || {
+                                                    status: null,
+                                                    notes: '',
+                                                };
+                                                return (
+                                                    <tr key={sid} className="hover:bg-slate-50/60">
+                                                        <td className="px-4 py-3 font-mono text-ink-muted">
+                                                            {idx + 1}
+                                                        </td>
+                                                        <td className="px-4 py-3">
+                                                            <div className="font-bold text-ink-main">
+                                                                {student.name}
+                                                            </div>
+                                                            <div className="text-[11px] text-ink-muted">
+                                                                {student.nisn ? `NISN: ${student.nisn}` : 'Siswa'}
+                                                                {student.enrollment_type === 'cross_class' && (
+                                                                    <span className="ml-1.5 rounded bg-brand-light px-1.5 py-0.5 text-[10px] font-semibold text-brand-primary">
+                                                                        Lintas Kelas
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-3">
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {STATUS_OPTIONS.map((opt) => {
+                                                                    const isSelected = current.status === opt.value;
+                                                                    return (
+                                                                        <button
+                                                                            key={opt.value}
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                setAttendanceRows((prev) => ({
+                                                                                    ...prev,
+                                                                                    [sid]: {
+                                                                                        ...current,
+                                                                                        status: opt.value,
+                                                                                    },
+                                                                                }))
+                                                                            }
+                                                                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                                                                                isSelected ? opt.activeClass : opt.idleClass
+                                                                            }`}
+                                                                        >
+                                                                            {opt.label}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-3 min-w-[200px]">
+                                                            <input
+                                                                type="text"
+                                                                value={current.notes}
+                                                                onChange={(e) =>
+                                                                    setAttendanceRows((prev) => ({
+                                                                        ...prev,
+                                                                        [sid]: {
+                                                                            ...current,
+                                                                            notes: e.target.value,
+                                                                        },
+                                                                    }))
+                                                                }
+                                                                placeholder="Catatan opsional..."
+                                                                className="w-full rounded-lg border-slate-200 text-xs focus:border-brand-primary focus:ring-brand-primary"
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
                         ) : (
-                            <div className="py-12 text-center text-xs text-slate-400">
+                            <div className="py-12 text-center text-xs text-ink-muted">
                                 Belum ada siswa terdaftar pada kelas ini.
                             </div>
                         )}
@@ -702,14 +845,14 @@ export default function TeachingSessionShow({
 
                         <form
                             onSubmit={handleSubmitJournal}
-                            className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-4"
+                            className="rounded-2xl border border-line-subtle bg-white p-4 sm:p-5 shadow-2xs space-y-4"
                         >
-                            <div className="border-b border-slate-100 pb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="border-b border-line-subtle pb-3 flex flex-wrap items-center justify-between gap-2">
                                 <div>
-                                    <h3 className="text-sm font-bold text-slate-900">
+                                    <h3 className="text-sm font-bold text-ink-main">
                                         {todayJournal ? 'Tambah Catatan Jurnal Tambahan' : 'Isi Jurnal Mengajar Sesi Ini'}
                                     </h3>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-ink-muted">
                                         Topik dan jam belajar otomatis mengikuti jadwal &amp; topik minggu ini.
                                     </p>
                                 </div>
@@ -718,19 +861,19 @@ export default function TeachingSessionShow({
                                         schedule: schedule.id,
                                         date: sessionDate,
                                     })}
-                                    className="text-xs font-semibold text-indigo-600 hover:underline"
+                                    className="text-xs font-semibold text-brand-primary hover:underline py-1"
                                 >
                                     Buka Halaman Jurnal Lengkap (Mode Suara) &rarr;
                                 </Link>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                                 <div>
                                     <InputLabel htmlFor="j_start_time" value="Jam Mulai" className="text-xs" />
                                     <TextInput
                                         id="j_start_time"
                                         type="time"
-                                        className="mt-1 block w-full text-xs font-mono"
+                                        className="mt-1 block w-full text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono"
                                         value={journalForm.data.start_time}
                                         onChange={(e) => journalForm.setData('start_time', e.target.value)}
                                     />
@@ -740,7 +883,7 @@ export default function TeachingSessionShow({
                                     <TextInput
                                         id="j_end_time"
                                         type="time"
-                                        className="mt-1 block w-full text-xs font-mono"
+                                        className="mt-1 block w-full text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono"
                                         value={journalForm.data.end_time}
                                         onChange={(e) => journalForm.setData('end_time', e.target.value)}
                                     />
@@ -753,7 +896,7 @@ export default function TeachingSessionShow({
                                         step="0.5"
                                         min="0.5"
                                         max="12"
-                                        className="mt-1 block w-full text-xs"
+                                        className="mt-1 block w-full text-base sm:text-xs min-h-[44px] sm:min-h-[38px]"
                                         value={journalForm.data.duration_hours}
                                         onChange={(e) => journalForm.setData('duration_hours', Number(e.target.value))}
                                         required
@@ -767,7 +910,7 @@ export default function TeachingSessionShow({
                                 <TextInput
                                     id="j_topic"
                                     type="text"
-                                    className="mt-1 block w-full text-xs"
+                                    className="mt-1 block w-full text-base sm:text-xs min-h-[44px] sm:min-h-[38px]"
                                     placeholder="Masukkan topik pembelajaran hari ini"
                                     value={journalForm.data.topic}
                                     onChange={(e) => journalForm.setData('topic', e.target.value)}
@@ -776,13 +919,13 @@ export default function TeachingSessionShow({
                                 <InputError message={journalForm.errors.topic} className="mt-1" />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                                 <div>
                                     <InputLabel htmlFor="j_achievement" value="Capaian Modul / Progres Kelas" className="text-xs" />
                                     <textarea
                                         id="j_achievement"
                                         rows={3}
-                                        className="mt-1 block w-full rounded-xl border-slate-300 text-xs shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                                        className="mt-1 block w-full rounded-xl border-slate-300 text-base sm:text-xs shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                                         placeholder="Ringkasan capaian materi siswa pada pertemuan ini..."
                                         value={journalForm.data.module_achievement}
                                         onChange={(e) => journalForm.setData('module_achievement', e.target.value)}
@@ -793,7 +936,7 @@ export default function TeachingSessionShow({
                                     <textarea
                                         id="j_obstacles"
                                         rows={3}
-                                        className="mt-1 block w-full rounded-xl border-slate-300 text-xs shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                                        className="mt-1 block w-full rounded-xl border-slate-300 text-base sm:text-xs shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                                         placeholder="Kendala pembelajaran, siswa yang perlu perhatian, atau PR..."
                                         value={journalForm.data.class_obstacles}
                                         onChange={(e) => journalForm.setData('class_obstacles', e.target.value)}
@@ -810,24 +953,24 @@ export default function TeachingSessionShow({
                                     onChange={(e) =>
                                         journalForm.setData('documentation_photo', e.target.files?.[0] || null)
                                     }
-                                    className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                    className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-light file:px-3 file:py-2 file:text-xs file:font-semibold file:text-brand-primary hover:file:bg-brand-sky/50"
                                 />
                                 <InputError message={journalForm.errors.documentation_photo} className="mt-1" />
                             </div>
 
                             {/* Jurnal & Evaluasi Siswa di Kelas */}
                             {(sheetData?.students?.length || 0) > 0 && (
-                                <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/30 p-4 space-y-3">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <label className="flex items-center gap-2 text-xs font-bold text-slate-900 cursor-pointer">
+                                <div className="rounded-2xl border border-brand-sky bg-brand-light/30 p-3.5 sm:p-4 space-y-3">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                        <label className="flex items-center gap-2.5 text-xs font-bold text-ink-main cursor-pointer min-h-[36px]">
                                             <input
                                                 type="checkbox"
                                                 checked={includeStudentEvals}
                                                 onChange={(e) => setIncludeStudentEvals(e.target.checked)}
-                                                className="rounded text-indigo-600 focus:ring-indigo-500"
+                                                className="h-4 w-4 rounded text-brand-primary focus:ring-brand-primary"
                                             />
                                             <span>
-                                                Isi Jurnal &amp; Evaluasi Perkembangan Siswa ({sheetData.students.length} Siswa)
+                                                Isi Evaluasi Perkembangan Siswa ({sheetData.students.length} Siswa)
                                             </span>
                                         </label>
 
@@ -836,21 +979,21 @@ export default function TeachingSessionShow({
                                                 <button
                                                     type="button"
                                                     onClick={() => applyTagToAllStudents('paham_mandiri')}
-                                                    className="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-[10px] font-semibold text-indigo-700 hover:bg-indigo-50"
+                                                    className="rounded-lg border border-brand-sky bg-white px-2.5 py-1.5 min-h-[34px] text-[11px] font-semibold text-brand-primary hover:bg-brand-light"
                                                 >
                                                     Semua Paham Mandiri
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => applyTagToAllStudents('sangat_aktif')}
-                                                    className="rounded-lg border border-emerald-200 bg-white px-2 py-1 text-[10px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                                                    className="rounded-lg border border-emerald-200 bg-white px-2.5 py-1.5 min-h-[34px] text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50"
                                                 >
                                                     Semua Sangat Aktif
                                                 </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => applyTagToAllStudents('perlu_bimbingan')}
-                                                    className="rounded-lg border border-amber-200 bg-white px-2 py-1 text-[10px] font-semibold text-amber-700 hover:bg-amber-50"
+                                                    className="rounded-lg border border-amber-200 bg-white px-2.5 py-1.5 min-h-[34px] text-[11px] font-semibold text-amber-700 hover:bg-amber-50"
                                                 >
                                                     Semua Perlu Bimbingan
                                                 </button>
@@ -866,13 +1009,14 @@ export default function TeachingSessionShow({
                                                     value={evalSearch}
                                                     onChange={(e) => setEvalSearch(e.target.value)}
                                                     placeholder="Cari nama siswa..."
-                                                    className="w-full text-xs py-1"
+                                                    className="w-full text-base sm:text-xs min-h-[42px] sm:min-h-[36px]"
                                                 />
                                             </div>
 
-                                            <div className="max-h-96 overflow-y-auto space-y-2.5 pr-1">
+                                            <div className="space-y-2.5">
                                                 {filteredEvalStudents.map((st, idx) => {
-                                                    const ev = studentEvals[st.student_id] || {
+                                                    const sid = getStudentId(st);
+                                                    const ev = studentEvals[sid] || {
                                                         included: true,
                                                         achievement_tag: 'paham_mandiri' as AchievementTag,
                                                         comprehension_score: 80,
@@ -881,40 +1025,40 @@ export default function TeachingSessionShow({
                                                     };
                                                     return (
                                                         <div
-                                                            key={st.student_id}
-                                                            className="rounded-xl border border-slate-200 bg-white p-3 space-y-2.5"
+                                                            key={sid}
+                                                            className="rounded-xl border border-line-subtle bg-white p-3 sm:p-3.5 space-y-2.5"
                                                         >
-                                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                                <label className="flex items-center gap-2 text-xs cursor-pointer">
+                                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                                                <label className="flex items-center gap-2.5 text-xs cursor-pointer min-h-[32px]">
                                                                     <input
                                                                         type="checkbox"
                                                                         checked={ev.included}
                                                                         onChange={(e) =>
                                                                             setStudentEvals((prev) => ({
                                                                                 ...prev,
-                                                                                [st.student_id]: {
+                                                                                [sid]: {
                                                                                     ...ev,
                                                                                     included: e.target.checked,
                                                                                 },
                                                                             }))
                                                                         }
-                                                                        className="rounded text-indigo-600 focus:ring-indigo-500"
+                                                                        className="h-4 w-4 rounded text-brand-primary focus:ring-brand-primary"
                                                                     />
-                                                                    <span className="font-bold text-slate-900">
+                                                                    <span className="font-bold text-ink-main">
                                                                         {idx + 1}. {st.name}
                                                                     </span>
                                                                     {st.nisn && (
-                                                                        <span className="font-mono text-[10px] text-slate-400">
+                                                                        <span className="font-mono text-[10px] text-ink-muted">
                                                                             ({st.nisn})
                                                                         </span>
                                                                     )}
                                                                 </label>
 
                                                                 {ev.included && (
-                                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                                    <div className="grid grid-cols-3 sm:flex flex-wrap items-center gap-1.5">
                                                                         {(
                                                                             [
-                                                                                { key: 'paham_mandiri', label: 'Paham Mandiri', cls: 'bg-indigo-600 text-white border-indigo-600' },
+                                                                                { key: 'paham_mandiri', label: 'Paham Mandiri', cls: 'bg-brand-primary text-white border-brand-primary' },
                                                                                 { key: 'sangat_aktif', label: 'Sangat Aktif', cls: 'bg-emerald-600 text-white border-emerald-600' },
                                                                                 { key: 'perlu_bimbingan', label: 'Perlu Bimbingan', cls: 'bg-amber-500 text-white border-amber-500' },
                                                                             ] as const
@@ -925,13 +1069,13 @@ export default function TeachingSessionShow({
                                                                                 onClick={() =>
                                                                                     setStudentEvals((prev) => ({
                                                                                         ...prev,
-                                                                                        [st.student_id]: {
+                                                                                        [sid]: {
                                                                                             ...ev,
                                                                                             achievement_tag: tag.key,
                                                                                         },
                                                                                     }))
                                                                                 }
-                                                                                className={`rounded-lg border px-2 py-0.5 text-[10px] font-semibold transition ${
+                                                                                className={`rounded-lg border px-2 py-2 sm:py-1 min-h-[38px] sm:min-h-0 text-[11px] sm:text-[10px] font-semibold transition text-center ${
                                                                                     ev.achievement_tag === tag.key
                                                                                         ? tag.cls
                                                                                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
@@ -947,7 +1091,7 @@ export default function TeachingSessionShow({
                                                             {ev.included && (
                                                                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                                                                     <div>
-                                                                        <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                                                                        <label className="block text-[10px] font-semibold text-ink-muted mb-0.5">
                                                                             Nilai Pemahaman (0-100)
                                                                         </label>
                                                                         <input
@@ -958,7 +1102,7 @@ export default function TeachingSessionShow({
                                                                             onChange={(e) =>
                                                                                 setStudentEvals((prev) => ({
                                                                                     ...prev,
-                                                                                    [st.student_id]: {
+                                                                                    [sid]: {
                                                                                         ...ev,
                                                                                         comprehension_score: Math.max(
                                                                                             0,
@@ -967,11 +1111,11 @@ export default function TeachingSessionShow({
                                                                                     },
                                                                                 }))
                                                                             }
-                                                                            className="w-full rounded-lg border-slate-200 text-xs py-1 font-mono"
+                                                                            className="w-full rounded-xl border-slate-200 text-base sm:text-xs min-h-[42px] sm:min-h-0 py-1.5 font-mono focus:border-brand-primary focus:ring-brand-primary"
                                                                         />
                                                                     </div>
                                                                     <div className="sm:col-span-3">
-                                                                        <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                                                                        <label className="block text-[10px] font-semibold text-ink-muted mb-0.5">
                                                                             Catatan / Jurnal Perkembangan Siswa (Opsional)
                                                                         </label>
                                                                         <input
@@ -980,14 +1124,14 @@ export default function TeachingSessionShow({
                                                                             onChange={(e) =>
                                                                                 setStudentEvals((prev) => ({
                                                                                     ...prev,
-                                                                                    [st.student_id]: {
+                                                                                    [sid]: {
                                                                                         ...ev,
                                                                                         formal_narrative: e.target.value,
                                                                                     },
                                                                                 }))
                                                                             }
                                                                             placeholder={`Catatan perkembangan ${st.name} pada sesi ini...`}
-                                                                            className="w-full rounded-lg border-slate-200 text-xs py-1"
+                                                                            className="w-full rounded-xl border-slate-200 text-base sm:text-xs min-h-[42px] sm:min-h-0 py-1.5 focus:border-brand-primary focus:ring-brand-primary"
                                                                         />
                                                                     </div>
                                                                 </div>
@@ -1001,8 +1145,11 @@ export default function TeachingSessionShow({
                                 </div>
                             )}
 
-                            <div className="flex justify-end border-t border-slate-100 pt-4">
-                                <PrimaryButton disabled={submittingJournal} className="text-xs">
+                            <div className="flex justify-end border-t border-line-subtle pt-4">
+                                <PrimaryButton
+                                    disabled={submittingJournal}
+                                    className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[38px] text-xs"
+                                >
                                     {submittingJournal ? 'Menyimpan...' : 'Simpan Jurnal Mengajar & Evaluasi Siswa'}
                                 </PrimaryButton>
                             </div>
@@ -1012,59 +1159,189 @@ export default function TeachingSessionShow({
 
                 {/* TAB 3: MATERI, TUGAS & RIWAYAT PERTEMUAN */}
                 {activeTab === 'resources' && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                        {/* Riwayat Jurnal Terakhir */}
-                        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3">
-                            <h3 className="text-sm font-bold text-slate-900">
-                                Riwayat Pertemuan Terakhir
-                            </h3>
-                            {recentJournals.length > 0 ? (
-                                <div className="divide-y divide-slate-100">
-                                    {recentJournals.map((j) => (
-                                        <div key={j.id} className="py-2.5 space-y-1">
-                                            <div className="flex items-center justify-between text-xs">
-                                                <span className="font-bold text-indigo-700">
-                                                    {j.journal_date}
-                                                </span>
-                                                <span className="text-[11px] text-slate-500">
-                                                    {j.employee?.name || 'Guru'}
-                                                </span>
-                                            </div>
-                                            <p className="text-xs font-semibold text-slate-900">{j.topic}</p>
-                                            {j.module_achievement && (
-                                                <p className="text-[11px] text-slate-600">{j.module_achievement}</p>
-                                            )}
-                                        </div>
-                                    ))}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+                        {/* Kolom Kiri: Riwayat Jurnal & Riwayat Absensi Siswa */}
+                        <div className="space-y-4 sm:space-y-5">
+                            {/* Riwayat Absensi Siswa */}
+                            <div className="rounded-2xl border border-line-subtle bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <h3 className="text-sm font-bold text-ink-main">
+                                        Riwayat Absensi Siswa ({attendanceHistory.length})
+                                    </h3>
+                                    <span className="text-[11px] text-ink-muted">Per pertemuan mapel</span>
                                 </div>
-                            ) : (
-                                <p className="py-6 text-center text-xs text-slate-400">
-                                    Belum ada riwayat jurnal mengajar untuk kelas &amp; mapel ini.
-                                </p>
-                            )}
+
+                                {attendanceHistory.length > 0 ? (
+                                    <div className="divide-y divide-line-subtle">
+                                        {attendanceHistory.map((hist) => {
+                                            const isExpanded = expandedAttendanceDate === hist.date;
+                                            return (
+                                                <div key={hist.date} className="py-3 space-y-2.5">
+                                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                                                        <div>
+                                                            <div className="text-xs font-bold text-brand-primary">
+                                                                {hist.date_formatted}
+                                                            </div>
+                                                            <div className="text-[11px] text-ink-muted">
+                                                                {hist.total} siswa tercatat
+                                                                {hist.recorded_by ? ` • Oleh ${hist.recorded_by}` : ''}
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    setExpandedAttendanceDate(isExpanded ? null : hist.date)
+                                                                }
+                                                                className="px-2.5 py-1.5 min-h-[34px] rounded-lg border border-line-subtle bg-slate-50 text-[11px] font-semibold text-ink-main hover:bg-slate-100 transition"
+                                                            >
+                                                                {isExpanded ? 'Tutup Detail' : 'Detail Siswa'}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setActiveTab('attendance');
+                                                                    if (hist.date !== sessionDate) {
+                                                                        router.get(route('teaching-sessions.show', schedule.id), {
+                                                                            date: hist.date,
+                                                                        });
+                                                                    }
+                                                                }}
+                                                                className="px-2.5 py-1.5 min-h-[34px] rounded-lg bg-brand-light text-[11px] font-semibold text-brand-primary hover:bg-brand-sky/50 transition"
+                                                            >
+                                                                Buka Sesi
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                                                            Hadir: {hist.counts.hadir}
+                                                        </span>
+                                                        {hist.counts.terlambat > 0 && (
+                                                            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                                                                Terlambat: {hist.counts.terlambat}
+                                                            </span>
+                                                        )}
+                                                        {hist.counts.izin > 0 && (
+                                                            <span className="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">
+                                                                Izin: {hist.counts.izin}
+                                                            </span>
+                                                        )}
+                                                        {hist.counts.sakit > 0 && (
+                                                            <span className="rounded-full bg-brand-light px-2 py-0.5 font-semibold text-brand-primary">
+                                                                Sakit: {hist.counts.sakit}
+                                                            </span>
+                                                        )}
+                                                        {hist.counts.alpa > 0 && (
+                                                            <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-800">
+                                                                Alpa: {hist.counts.alpa}
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    {isExpanded && hist.records.length > 0 && (
+                                                        <div className="rounded-xl border border-line-subtle bg-slate-50/70 divide-y divide-line-subtle">
+                                                            {hist.records.map((rec) => {
+                                                                const statusStyle =
+                                                                    rec.status === 'hadir'
+                                                                        ? 'bg-emerald-100 text-emerald-800'
+                                                                        : rec.status === 'terlambat'
+                                                                        ? 'bg-amber-100 text-amber-800'
+                                                                        : rec.status === 'izin'
+                                                                        ? 'bg-sky-100 text-sky-800'
+                                                                        : rec.status === 'sakit'
+                                                                        ? 'bg-brand-light text-brand-primary'
+                                                                        : 'bg-rose-100 text-rose-800';
+                                                                return (
+                                                                    <div
+                                                                        key={rec.student_id}
+                                                                        className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                                                                    >
+                                                                        <div className="min-w-0">
+                                                                            <p className="font-semibold text-ink-main truncate">
+                                                                                {rec.student_name}
+                                                                            </p>
+                                                                            {rec.notes && (
+                                                                                <p className="text-[11px] text-ink-muted truncate">
+                                                                                    Catatan: {rec.notes}
+                                                                                </p>
+                                                                            )}
+                                                                        </div>
+                                                                        <span
+                                                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${statusStyle}`}
+                                                                        >
+                                                                            {rec.status}
+                                                                        </span>
+                                                                    </div>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <p className="py-6 text-center text-xs text-ink-muted">
+                                        Belum ada riwayat absensi siswa untuk kelas &amp; mapel ini.
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* Riwayat Jurnal Terakhir */}
+                            <div className="rounded-2xl border border-line-subtle bg-white p-4 sm:p-5 shadow-2xs space-y-3">
+                                <h3 className="text-sm font-bold text-ink-main">
+                                    Riwayat Pertemuan Terakhir
+                                </h3>
+                                {recentJournals.length > 0 ? (
+                                    <div className="divide-y divide-line-subtle">
+                                        {recentJournals.map((j) => (
+                                            <div key={j.id} className="py-2.5 space-y-1">
+                                                <div className="flex items-center justify-between text-xs">
+                                                    <span className="font-bold text-brand-primary">
+                                                        {j.journal_date}
+                                                    </span>
+                                                    <span className="text-[11px] text-ink-muted">
+                                                        {j.employee?.name || 'Guru'}
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs font-semibold text-ink-main">{j.topic}</p>
+                                                {j.module_achievement && (
+                                                    <p className="text-[11px] text-slate-600">{j.module_achievement}</p>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="py-6 text-center text-xs text-ink-muted">
+                                        Belum ada riwayat jurnal mengajar untuk kelas &amp; mapel ini.
+                                    </p>
+                                )}
+                            </div>
                         </div>
 
                         {/* Materi & Tugas */}
-                        <div className="space-y-5">
-                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3">
+                        <div className="space-y-4 sm:space-y-5">
+                            <div className="rounded-2xl border border-line-subtle bg-white p-4 sm:p-5 shadow-2xs space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-sm font-bold text-slate-900">
+                                    <h3 className="text-sm font-bold text-ink-main">
                                         Materi Pembelajaran ({materials.length})
                                     </h3>
                                     <Link
                                         href={route('learning-materials.index')}
-                                        className="text-xs font-semibold text-indigo-600 hover:underline"
+                                        className="text-xs font-semibold text-brand-primary hover:underline"
                                     >
                                         Kelola Materi &rarr;
                                     </Link>
                                 </div>
                                 {materials.length > 0 ? (
-                                    <div className="divide-y divide-slate-100 text-xs">
+                                    <div className="divide-y divide-line-subtle text-xs">
                                         {materials.map((m) => (
                                             <div key={m.id} className="py-2 flex items-center justify-between gap-2">
                                                 <div className="min-w-0">
-                                                    <p className="font-semibold text-slate-900 truncate">{m.title}</p>
-                                                    <p className="text-[11px] text-slate-500 capitalize">
+                                                    <p className="font-semibold text-ink-main truncate">{m.title}</p>
+                                                    <p className="text-[11px] text-ink-muted capitalize">
                                                         {m.type} {m.file_name ? `• ${m.file_name}` : ''}
                                                     </p>
                                                 </div>
@@ -1081,42 +1358,42 @@ export default function TeachingSessionShow({
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="py-4 text-center text-xs text-slate-400">
+                                    <p className="py-4 text-center text-xs text-ink-muted">
                                         Belum ada materi untuk mapel &amp; kelas ini.
                                     </p>
                                 )}
                             </div>
 
-                            <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3">
+                            <div className="rounded-2xl border border-line-subtle bg-white p-4 sm:p-5 shadow-2xs space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-sm font-bold text-slate-900">
+                                    <h3 className="text-sm font-bold text-ink-main">
                                         Tugas &amp; Penilaian ({assignments.length})
                                     </h3>
                                     <Link
                                         href={route('assignments.index')}
-                                        className="text-xs font-semibold text-indigo-600 hover:underline"
+                                        className="text-xs font-semibold text-brand-primary hover:underline"
                                     >
                                         Kelola Tugas &rarr;
                                     </Link>
                                 </div>
                                 {assignments.length > 0 ? (
-                                    <div className="divide-y divide-slate-100 text-xs">
+                                    <div className="divide-y divide-line-subtle text-xs">
                                         {assignments.map((a) => (
                                             <div key={a.id} className="py-2 flex items-center justify-between gap-2">
                                                 <div className="min-w-0">
-                                                    <p className="font-semibold text-slate-900 truncate">{a.title}</p>
-                                                    <p className="text-[11px] text-slate-500">
+                                                    <p className="font-semibold text-ink-main truncate">{a.title}</p>
+                                                    <p className="text-[11px] text-ink-muted">
                                                         {a.due_date ? `Batas: ${a.due_date.substring(0, 10)}` : 'Tanpa batas waktu'}
                                                     </p>
                                                 </div>
-                                                <span className="shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 capitalize">
+                                                <span className="shrink-0 rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-bold text-brand-primary capitalize">
                                                     {a.status}
                                                 </span>
                                             </div>
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="py-4 text-center text-xs text-slate-400">
+                                    <p className="py-4 text-center text-xs text-ink-muted">
                                         Belum ada tugas untuk mapel &amp; kelas ini.
                                     </p>
                                 )}
@@ -1128,13 +1405,13 @@ export default function TeachingSessionShow({
 
             {/* Modal Ubah Topik Minggu Ini */}
             <Modal show={showTopicModal} onClose={() => setShowTopicModal(false)} maxWidth="lg">
-                <form onSubmit={handleSaveTopic} className="p-6 space-y-4">
-                    <div className="border-b border-slate-100 pb-3">
-                        <h3 className="text-base font-bold text-slate-900">
+                <form onSubmit={handleSaveTopic} className="p-4 sm:p-6 space-y-4">
+                    <div className="border-b border-line-subtle pb-3">
+                        <h3 className="text-base font-bold text-ink-main">
                             Atur Topik Pembelajaran Minggu Ini
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            {schedule.subject?.name} • Kelas {schedule.school_class?.name} (Minggu {weekStart})
+                        <p className="text-xs text-ink-muted mt-0.5">
+                            {schedule.subject?.name} &bull; Kelas {schedule.school_class?.name} (Minggu {weekStart})
                         </p>
                     </div>
 
@@ -1154,7 +1431,7 @@ export default function TeachingSessionShow({
                                         notes: picked?.description && !prev.notes ? picked.description : prev.notes,
                                     }));
                                 }}
-                                className="mt-1 block w-full rounded-xl border-slate-300 text-xs shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                                className="mt-1 block w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                             >
                                 <option value="">-- Ketik topik manual atau pilih dari Kurikulum --</option>
                                 {subjectTopics.map((t) => (
@@ -1171,7 +1448,7 @@ export default function TeachingSessionShow({
                         <TextInput
                             id="ts_topic"
                             type="text"
-                            className="mt-1 block w-full text-xs"
+                            className="mt-1 block w-full text-base sm:text-xs min-h-[44px] sm:min-h-[38px]"
                             value={topicForm.data.topic}
                             onChange={(e) => topicForm.setData('topic', e.target.value)}
                             required
@@ -1184,17 +1461,24 @@ export default function TeachingSessionShow({
                         <textarea
                             id="ts_notes"
                             rows={2}
-                            className="mt-1 block w-full rounded-xl border-slate-300 text-xs shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                            className="mt-1 block w-full rounded-xl border-slate-300 text-base sm:text-xs shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                             value={topicForm.data.notes}
                             onChange={(e) => topicForm.setData('notes', e.target.value)}
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                        <SecondaryButton type="button" onClick={() => setShowTopicModal(false)} className="text-xs">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-line-subtle pt-4">
+                        <SecondaryButton
+                            type="button"
+                            onClick={() => setShowTopicModal(false)}
+                            className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 text-xs"
+                        >
                             Batal
                         </SecondaryButton>
-                        <PrimaryButton disabled={topicForm.processing} className="text-xs">
+                        <PrimaryButton
+                            disabled={topicForm.processing}
+                            className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 text-xs"
+                        >
                             {topicForm.processing ? 'Menyimpan...' : 'Simpan Topik'}
                         </PrimaryButton>
                     </div>

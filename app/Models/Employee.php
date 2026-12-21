@@ -311,6 +311,27 @@ class Employee extends Model
     }
 
     /**
+     * Cek apakah guru ini adalah wali kelas dari kelas tertentu.
+     */
+    public function isHomeroomTeacherOf(int $classId): bool
+    {
+        return $this->homeroomClasses()->where('id', $classId)->exists();
+    }
+
+    /**
+     * Cek apakah guru berhak mengelola nilai/rapor untuk kelas dan mapel tertentu:
+     * wali kelas berhak mengelola kelas walinya; selain itu hanya mapel yang diajarnya.
+     */
+    public function canManageGradeFor(int $classId, int $subjectId, ?int $academicYearId = null): bool
+    {
+        if ($this->isHomeroomTeacherOf($classId)) {
+            return true;
+        }
+
+        return $this->canTeachSubjectInClass($classId, $subjectId, $academicYearId);
+    }
+
+    /**
      * Cek apakah guru berhak mengelola buku nilai atau tugas untuk kelas dan mapel tertentu.
      */
     public function canTeachSubjectInClass(int $classId, int $subjectId, ?int $academicYearId = null): bool

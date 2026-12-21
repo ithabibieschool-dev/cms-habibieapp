@@ -50,7 +50,7 @@ export default function StudentAttendanceIndex({
             sheetData.students.forEach((std) => {
                 initialRows[std.id] = {
                     student_id: std.id,
-                    status: std.attendance?.status || 'hadir',
+                    status: std.attendance?.status || null,
                     check_in: std.attendance?.check_in || (attendanceType === 'harian' ? '07:00' : ''),
                     notes: std.attendance?.notes || '',
                 };
@@ -140,10 +140,11 @@ export default function StudentAttendanceIndex({
     // Bulk submit form
     const handleSubmitSheet = (e: React.FormEvent) => {
         e.preventDefault();
+        const attendancesArray = Object.values(rows).filter((r) => Boolean(r.status));
+        if (attendancesArray.length === 0) return;
+
         setSubmitting(true);
         setDismissFlash(false);
-
-        const attendancesArray = Object.values(rows);
 
         router.post(
             route('student-attendances.bulk'),

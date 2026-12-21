@@ -156,19 +156,23 @@ export default function HsActionPanel({
 
     if (assignments.length === 0) {
         return (
-            <div className="p-8 text-center space-y-3">
-                <div className="text-3xl">🗺️</div>
-                <h4 className="text-sm font-bold text-slate-900">
+            <div className="p-6 sm:p-8 text-center space-y-3">
+                <div className="mx-auto w-12 h-12 rounded-2xl bg-brand-light text-brand-primary flex items-center justify-center">
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                </div>
+                <h4 className="text-sm font-bold text-ink-main">
                     HS Curriculum Belum Diatur
                 </h4>
-                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                <p className="text-xs text-ink-muted max-w-md mx-auto">
                     Untuk mengatur modul di <strong>HS Action</strong>, tentukan terlebih dahulu mata pelajaran dan topik materi untuk <strong>{studentName}</strong> pada tab <strong>HS Curriculum</strong>.
                 </p>
                 <div>
                     <button
                         type="button"
                         onClick={onGoToCurriculum}
-                        className="px-4 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold hover:bg-brand-dark transition"
+                        className="w-full sm:w-auto justify-center inline-flex items-center px-4 py-2.5 min-h-[44px] sm:min-h-[38px] rounded-xl bg-brand-primary text-white text-xs font-semibold hover:bg-brand-dark transition"
                     >
                         Atur HS Curriculum Sekarang
                     </button>
@@ -182,7 +186,7 @@ export default function HsActionPanel({
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5">
                     <h4 className="text-xs font-bold text-amber-950">
-                        🎯 Pemilihan Modul Belajar Spesifik ({studentName})
+                        Pemilihan Modul Belajar Spesifik ({studentName})
                     </h4>
                     <p className="text-[11px] text-amber-900/80">
                         Pilih modul yang akan dikerjakan siswa ini di setiap topik HS Curriculum-nya (modul dapat berbeda antar siswa meskipun di kelas &amp; mapel yang sama).
@@ -220,10 +224,10 @@ export default function HsActionPanel({
                                             </>
                                         )}
                                     </div>
-                                    <h5 className="text-sm font-bold text-slate-900">
-                                        📘 {assignment.subject_name}{' '}
+                                    <h5 className="text-sm font-bold text-ink-main">
+                                        {assignment.subject_name}{' '}
                                         {assignment.subject_code ? (
-                                            <span className="text-xs font-normal text-slate-500">
+                                            <span className="text-xs font-normal text-ink-muted">
                                                 ({assignment.subject_code})
                                             </span>
                                         ) : null}
@@ -352,8 +356,13 @@ export default function HsActionPanel({
                 })}
             </div>
 
-            <div className="pt-3 border-t border-slate-200 flex items-center justify-end">
-                <PrimaryButton type="button" onClick={handleSaveAction} disabled={isSaving}>
+            <div className="pt-3 border-t border-line-subtle flex items-center justify-end">
+                <PrimaryButton
+                    type="button"
+                    onClick={handleSaveAction}
+                    disabled={isSaving}
+                    className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[38px]"
+                >
                     {isSaving ? 'Menyimpan...' : 'Simpan HS Action'}
                 </PrimaryButton>
             </div>

@@ -106,11 +106,15 @@ export interface GuruStats {
 interface TeacherDashboardViewProps {
     user: any;
     guruData: GuruStats;
+    featureLms?: boolean;
+    featureCbt?: boolean;
 }
 
 export default function TeacherDashboardView({
     user,
     guruData,
+    featureLms = true,
+    featureCbt = true,
 }: TeacherDashboardViewProps) {
     const [scheduleOpen, setScheduleOpen] = useState(true);
     const [guruScheduleTab, setGuruScheduleTab] = useState<'today' | 'weekly'>('today');
@@ -214,187 +218,149 @@ export default function TeacherDashboardView({
     const historyTrialClasses = trialClasses.filter((tc) => tc.status === 'selesai');
     const [trialHistoryOpen, setTrialHistoryOpen] = useState(false);
 
-    // 6 App Launcher Cards untuk Guru
+    const todaySessionsCount = guruData.schedule?.today?.length ?? 0;
+    const pendingGradesCount =
+        guruData.total_pending_submissions > 0
+            ? guruData.total_pending_submissions
+            : guruData.pending_submissions.length;
+
     const appCards = [
         {
             title: 'Buku Nilai (Gradebook)',
             description: 'Input & rekap nilai tugas, formatif, sumatif dan cetak rapor',
-            icon: '📝',
-            badge: guruData.total_pending_submissions > 0 ? `${guruData.total_pending_submissions} Tugas Dinilai` : 'Siap Input',
-            badgeColor: guruData.total_pending_submissions > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            ),
+            badge: 'Asesmen & Rapor',
+            badgeColor: 'bg-brand-light text-brand-primary',
             href: route('gradebook.index'),
             buttonText: 'Buka Buku Nilai',
+            visible: true,
         },
         {
             title: 'Presensi Siswa Harian',
             description: 'Catat kehadiran rombongan belajar binaan secara instan',
-            icon: '📅',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+            ),
             badge: guruData.homeroom_class ? `Kelas ${guruData.homeroom_class.name}` : 'Rombel',
             badgeColor: 'bg-brand-light text-brand-primary',
             href: route('student-attendances.index'),
             buttonText: 'Catat Kehadiran',
+            visible: true,
         },
         {
             title: 'Materi Pembelajaran (LMS)',
             description: 'Unggah modul bab, ringkasan belajar dan dokumen ajar digital',
-            icon: '📚',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            ),
             badge: `${guruData.my_materials_count} Materi Aktif`,
-            badgeColor: 'bg-brand-light text-brand-primary',
+            badgeColor: 'bg-slate-100 text-slate-700',
             href: route('learning-materials.index'),
             buttonText: 'Kelola Materi',
+            visible: featureLms,
         },
         {
             title: 'Ujian CBT Online',
             description: 'Susun bank soal, ujian daring terjadwal dan koreksi otomatis',
-            icon: '💻',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            ),
             badge: 'Asesmen Digital',
-            badgeColor: 'bg-purple-100 text-purple-800',
+            badgeColor: 'bg-slate-100 text-slate-700',
             href: route('cbt.index'),
             buttonText: 'Ruang Ujian CBT',
+            visible: featureCbt,
         },
         {
             title: 'Tugas & PR Siswa',
             description: 'Buat penugasan baru, atur deadline dan periksa kiriman siswa',
-            icon: '✍️',
-            badge: `${guruData.pending_submissions.length} Pengumpulan`,
-            badgeColor: 'bg-sky-100 text-sky-800',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            ),
+            badge: pendingGradesCount > 0 ? `${pendingGradesCount} Perlu Dinilai` : 'Semua Dinilai',
+            badgeColor: pendingGradesCount > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800',
             href: route('assignments.index'),
             buttonText: 'Tinjau Tugas',
+            visible: featureLms,
         },
         {
             title: 'Bimbingan & Mentoring',
             description: 'Jadwal sesi konseling, IEP siswa mandiri dan catatan pendampingan',
-            icon: '🤝',
+            icon: (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            ),
             badge: `${guruData.upcoming_mentoring.length} Sesi Terjadwal`,
-            badgeColor: 'bg-teal-100 text-teal-800',
+            badgeColor: guruData.upcoming_mentoring.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600',
             href: route('mentoring.index'),
             buttonText: 'Lihat Bimbingan',
+            visible: true,
         },
-    ];
+    ].filter((card) => card.visible);
 
     return (
-        <div className="space-y-6 animate-fadeIn">
-            {/* 1. Welcome Hero Banner Guru (Ringkas & Hangat) */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-dark via-[#004B82] to-brand-primary p-6 sm:p-7 text-white shadow-xs">
+        <div className="space-y-4 sm:space-y-6 animate-fadeIn">
+            {/* 1. Welcome Hero Banner Guru */}
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-brand-dark via-[#004B82] to-brand-primary p-4 sm:p-7 text-white shadow-xs">
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="space-y-1.5">
-                        <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
-                            <span>NIP: {guruData.employee?.nip || '-'}</span>
-                            <span>•</span>
-                            <span>{guruData.homeroom_class ? `Wali Kelas ${guruData.homeroom_class.name}` : 'Pendidik'}</span>
+                    <div className="space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
+                                <span>NIP: {guruData.employee?.nip || '-'}</span>
+                                <span>&bull;</span>
+                                <span>{guruData.homeroom_class ? `Wali Kelas ${guruData.homeroom_class.name}` : 'Pendidik'}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
+                                <span className={`w-1.5 h-1.5 rounded-full ${todaySessionsCount > 0 ? 'bg-emerald-300' : 'bg-sky-200'}`} />
+                                <span>{todaySessionsCount > 0 ? `${todaySessionsCount} Sesi Hari Ini` : 'Tidak Ada Sesi Hari Ini'}</span>
+                            </span>
                         </div>
-                        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-                            Selamat Bertugas, {user.name}! 👋
+                        <h1 className="text-lg sm:text-2xl font-bold tracking-tight">
+                            Selamat Bertugas, {user.name}
                         </h1>
                         <p className="text-xs sm:text-sm text-sky-100 max-w-xl">
-                            Pusat ruang kerja pendidik. Akses fitur mengajar, penilaian, presensi, dan materi ajar dalam 1 klik di bawah ini.
+                            Kelola jadwal mengajar, absensi kelas, jurnal harian, serta penilaian siswa dari satu ruang kerja.
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
                         <Link
                             href={route('employee-attendances.index')}
-                            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xs transition min-h-[44px] ${
+                            className={`w-full md:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xs transition min-h-[44px] ${
                                 isCheckInToday
-                                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30'
+                                    ? 'bg-emerald-500/20 text-emerald-100 border border-emerald-400/40 hover:bg-emerald-500/30'
                                     : 'bg-white text-brand-dark hover:bg-brand-light hover:text-brand-primary'
                             }`}
                         >
-                            <span>{isCheckInToday ? '✓ Sudah Presensi Masuk' : '⏰ Catat Presensi Guru'}</span>
+                            {isCheckInToday ? (
+                                <svg className="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M5 13l4 4L19 7" />
+                                </svg>
+                            ) : (
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            )}
+                            <span>{isCheckInToday ? 'Sudah Presensi Masuk' : 'Catat Presensi Guru'}</span>
                         </Link>
                     </div>
                 </div>
             </div>
 
-            {/* 2. App Launcher Cards (Grid 2-3 Kolom Bergaya Aplikasi Modern) */}
-            <div>
-                <div className="flex items-center justify-between mb-3 px-1">
-                    <h3 className="text-sm font-bold text-ink-main flex items-center gap-2">
-                        <span>⚡</span>
-                        <span>Aplikasi & Layanan Pendidik</span>
-                    </h3>
-                    <span className="text-xs text-ink-muted">Pilih fitur yang ingin dibuka</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {appCards.map((card, idx) => (
-                        <Link
-                            key={idx}
-                            href={card.href}
-                            className="group flex flex-col justify-between p-5 rounded-2xl bg-white border border-line-subtle shadow-2xs hover:shadow-md hover:border-brand-sky hover:-translate-y-0.5 transition-all duration-200"
-                        >
-                            <div>
-                                <div className="flex items-center justify-between mb-3">
-                                    <span className="text-2xl p-2.5 rounded-xl bg-slate-50 group-hover:bg-brand-light transition">
-                                        {card.icon}
-                                    </span>
-                                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${card.badgeColor}`}>
-                                        {card.badge}
-                                    </span>
-                                </div>
-                                <h4 className="text-base font-bold text-ink-main group-hover:text-brand-primary transition">
-                                    {card.title}
-                                </h4>
-                                <p className="mt-1 text-xs text-ink-muted leading-relaxed line-clamp-2">
-                                    {card.description}
-                                </p>
-                            </div>
-
-                            <div className="mt-4 pt-3 border-t border-line-subtle flex items-center justify-between text-xs font-semibold text-brand-primary group-hover:text-brand-dark">
-                                <span>{card.buttonText}</span>
-                                <span className="transform group-hover:translate-x-1 transition duration-200">&rarr;</span>
-                            </div>
-                        </Link>
-                    ))}
-                </div>
-            </div>
-
-            {/* 2A. Fase Persiapan (Wali Kelas) */}
-            <section className="rounded-2xl border border-line-subtle bg-white p-5 shadow-2xs space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-bold text-ink-main">
-                                ⚙️ Fase Persiapan (Wali Kelas)
-                            </h3>
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                Fase Persiapan
-                            </span>
-                        </div>
-                        <p className="text-xs text-ink-muted mt-0.5">
-                            Pemetaan pembelajaran siswa binaan pada kelas yang Anda ampu sebagai wali kelas.
-                        </p>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <Link
-                        href={route('hs-curriculum.index')}
-                        className="group flex flex-col justify-between p-4 rounded-xl border border-amber-200 hover:border-amber-400 bg-amber-50/30 transition space-y-2"
-                    >
-                        <div className="space-y-1">
-                            <div className="flex items-center justify-between">
-                                <span className="text-lg">🗺️</span>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                    {guruData.homeroom_class ? `Wali Kelas ${guruData.homeroom_class.name}` : 'Wali Kelas'}
-                                </span>
-                            </div>
-                            <h4 className="text-sm font-bold text-slate-900 group-hover:text-brand-primary transition">
-                                HS Curriculum &amp; Action
-                            </h4>
-                            <p className="text-xs text-slate-600 leading-relaxed">
-                                Atur pemetaan kurikulum, kategori mapel, mata pelajaran, hingga topik materi per siswa binaan.
-                            </p>
-                        </div>
-                        <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between text-xs font-semibold text-amber-800 group-hover:text-brand-primary">
-                            <span>Buka Pengaturan HS Curriculum</span>
-                            <span className="transform group-hover:translate-x-1 transition duration-200">&rarr;</span>
-                        </div>
-                    </Link>
-                </div>
-            </section>
-
-            {/* 2B. Section Tersembunyi / Lipat: Jadwal Mengajar & Rombel (Progressive Disclosure) */}
+            {/* 2. Prioritas Utama: Jadwal Mengajar Hari Ini & Mingguan */}
             <div className="rounded-2xl border border-line-subtle bg-white shadow-2xs overflow-hidden">
                 <button
                     type="button"
@@ -402,14 +368,18 @@ export default function TeacherDashboardView({
                     className="w-full flex items-center justify-between p-4 sm:p-5 text-left hover:bg-slate-50/70 transition"
                 >
                     <div className="flex items-center gap-3">
-                        <span className="text-xl">📅</span>
+                        <div className="p-2.5 rounded-xl bg-brand-light text-brand-primary shrink-0">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </div>
                         <div>
                             <h4 className="text-sm font-bold text-ink-main">
-                                Jadwal Mengajar Hari Ini & Mingguan
+                                Jadwal Mengajar Hari Ini &amp; Mingguan
                             </h4>
                             <p className="text-xs text-ink-muted">
-                                {guruData.schedule?.today && guruData.schedule.today.length > 0
-                                    ? `Ada ${guruData.schedule.today.length} sesi kelas hari ini (${guruData.schedule.day_name || 'Aktif'})`
+                                {todaySessionsCount > 0
+                                    ? `Ada ${todaySessionsCount} sesi kelas hari ini (${guruData.schedule?.day_name || 'Aktif'})`
                                     : 'Klik untuk melihat agenda mengajar mingguan'}
                             </p>
                         </div>
@@ -433,14 +403,14 @@ export default function TeacherDashboardView({
                 </button>
 
                 {scheduleOpen && (
-                    <div className="border-t border-line-subtle p-5 bg-slate-50/50 space-y-4">
+                    <div className="border-t border-line-subtle p-4 sm:p-5 bg-slate-50/50 space-y-4">
                         {/* Tab Switch: Hari Ini vs Mingguan */}
                         <div className="flex items-center justify-between gap-3 flex-wrap">
-                            <div className="flex items-center rounded-xl bg-slate-100 p-1">
+                            <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center rounded-xl bg-slate-100 p-1">
                                 <button
                                     type="button"
                                     onClick={() => setGuruScheduleTab('today')}
-                                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition min-h-[36px] ${
+                                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition min-h-[40px] ${
                                         guruScheduleTab === 'today'
                                             ? 'bg-brand-primary text-white shadow-2xs'
                                             : 'text-slate-600 hover:text-slate-900'
@@ -451,7 +421,7 @@ export default function TeacherDashboardView({
                                 <button
                                     type="button"
                                     onClick={() => setGuruScheduleTab('weekly')}
-                                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition min-h-[36px] ${
+                                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition min-h-[40px] ${
                                         guruScheduleTab === 'weekly'
                                             ? 'bg-brand-primary text-white shadow-2xs'
                                             : 'text-slate-600 hover:text-slate-900'
@@ -463,7 +433,7 @@ export default function TeacherDashboardView({
 
                             <Link
                                 href={route('schedules.index')}
-                                className="text-xs font-semibold text-brand-primary hover:text-brand-dark"
+                                className="text-xs font-semibold text-brand-primary hover:text-brand-dark py-1"
                             >
                                 Kelola Master Jadwal &rarr;
                             </Link>
@@ -481,8 +451,11 @@ export default function TeacherDashboardView({
                                             >
                                                 <div>
                                                     <div className="flex items-center justify-between text-xs">
-                                                        <span className="font-bold text-brand-primary bg-brand-light px-2 py-0.5 rounded-lg border border-brand-sky">
-                                                            ⏰ {item.time} WIB
+                                                        <span className="inline-flex items-center gap-1 font-bold text-brand-primary bg-brand-light px-2 py-0.5 rounded-lg border border-brand-sky">
+                                                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                            </svg>
+                                                            {item.time} WIB
                                                         </span>
                                                         <span className="font-semibold text-slate-700">
                                                             Kelas: {item.class_name}
@@ -500,7 +473,7 @@ export default function TeacherDashboardView({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => openTopicModal(item, currentWeekStart)}
-                                                                    className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                                                                    className="px-2.5 py-1 rounded-md bg-brand-light sm:bg-transparent text-[11px] font-semibold text-brand-primary hover:underline min-h-[32px]"
                                                                 >
                                                                     {item.has_weekly_topic ? 'Ubah Topik' : '+ Atur Topik'}
                                                                 </button>
@@ -522,7 +495,7 @@ export default function TeacherDashboardView({
                                                         )}
                                                     </div>
                                                 </div>
-                                                <div className="mt-2.5 pt-2 border-t border-line-subtle flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                                                <div className="mt-3 pt-2.5 border-t border-line-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-ink-muted">
                                                     <div className="flex flex-wrap items-center gap-1.5">
                                                         <span>Ruang: {item.room}</span>
                                                         {item.id && (
@@ -533,19 +506,19 @@ export default function TeacherDashboardView({
                                                                         : 'bg-amber-100 text-amber-800'
                                                                 }`}
                                                             >
-                                                                {item.attendance_done ? 'Absen ✓' : 'Belum Absen'}
+                                                                {item.attendance_done ? 'Absen Selesai' : 'Belum Absen'}
                                                             </span>
                                                         )}
                                                         {item.id && item.journal_done && (
-                                                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">
-                                                                Jurnal ✓
+                                                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-light text-brand-primary">
+                                                                Jurnal Terisi
                                                             </span>
                                                         )}
                                                     </div>
                                                     {item.id && (
                                                         <Link
                                                             href={route('teaching-sessions.show', item.id)}
-                                                            className="inline-flex items-center gap-1 rounded-lg bg-brand-primary px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-brand-dark transition"
+                                                            className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 rounded-xl sm:rounded-lg bg-brand-primary px-3.5 py-2 sm:py-1.5 min-h-[44px] sm:min-h-[34px] text-xs sm:text-[11px] font-semibold text-white hover:bg-brand-dark transition"
                                                         >
                                                             Buka Kelas &rarr;
                                                         </Link>
@@ -574,7 +547,7 @@ export default function TeacherDashboardView({
                                                 onClick={() => setSelectedWeekStart(w.week_start_date)}
                                                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition shrink-0 border ${
                                                     (selectedWeekStart || currentWeekStart) === w.week_start_date
-                                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                                        ? 'bg-brand-dark text-white border-brand-dark shadow-2xs'
                                                         : 'bg-white text-slate-600 border-line-subtle hover:bg-slate-50'
                                                 }`}
                                             >
@@ -615,45 +588,47 @@ export default function TeacherDashboardView({
                                                         <div>
                                                             <div>
                                                                 <span className="font-bold text-ink-main">{item.subject}</span>
-                                                                <span className="text-ink-muted ml-2">({item.class_name} • Ruang {item.room})</span>
+                                                                <span className="text-ink-muted ml-2">({item.class_name} &bull; Ruang {item.room})</span>
                                                             </div>
                                                             <div className="mt-1 flex items-center gap-2 flex-wrap">
-                                                                <span className={`text-[11px] font-medium ${isSet ? 'text-indigo-700' : 'text-amber-700 italic'}`}>
+                                                                <span className={`text-[11px] font-medium ${isSet ? 'text-brand-primary' : 'text-amber-700 italic'}`}>
                                                                     Topik: {displayTopic}
                                                                 </span>
                                                                 {wt?.notes && (
                                                                     <span className="text-[11px] text-slate-500">
-                                                                        — {wt.notes}
+                                                                        &mdash; {wt.notes}
                                                                     </span>
                                                                 )}
                                                             </div>
                                                         </div>
-                                                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                                            <span className="font-mono text-brand-primary font-semibold mr-1">
+                                                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 pt-1 sm:pt-0">
+                                                            <span className="font-mono text-brand-primary font-semibold sm:mr-1">
                                                                 {item.time} WIB
                                                             </span>
-                                                            {item.id && activeWeek && (
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => openTopicModal(item, activeWeek)}
-                                                                    className="px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/70 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 transition"
-                                                                >
-                                                                    {wt ? 'Ubah Topik' : '+ Atur Topik'}
-                                                                </button>
-                                                            )}
-                                                            {item.id && (
-                                                                <Link
-                                                                    href={route('teaching-sessions.show', {
-                                                                        schedule: item.id,
-                                                                        ...(activeWeek
-                                                                            ? { date: getSessionDateForDay(activeWeek, guruSelectedDay) }
-                                                                            : {}),
-                                                                    })}
-                                                                    className="px-2.5 py-1 rounded-lg bg-brand-primary text-[11px] font-semibold text-white hover:bg-brand-dark transition"
-                                                                >
-                                                                    Buka Kelas &rarr;
-                                                                </Link>
-                                                            )}
+                                                            <div className="flex items-center gap-2">
+                                                                {item.id && activeWeek && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => openTopicModal(item, activeWeek)}
+                                                                        className="flex-1 sm:flex-initial justify-center inline-flex items-center px-3 py-2 sm:py-1 min-h-[40px] sm:min-h-0 rounded-lg border border-brand-sky bg-brand-light text-xs sm:text-[11px] font-semibold text-brand-primary hover:bg-brand-sky/50 transition"
+                                                                    >
+                                                                        {wt ? 'Ubah Topik' : '+ Atur Topik'}
+                                                                    </button>
+                                                                )}
+                                                                {item.id && (
+                                                                    <Link
+                                                                        href={route('teaching-sessions.show', {
+                                                                            schedule: item.id,
+                                                                            ...(activeWeek
+                                                                                ? { date: getSessionDateForDay(activeWeek, guruSelectedDay) }
+                                                                                : {}),
+                                                                        })}
+                                                                        className="flex-1 sm:flex-initial justify-center inline-flex items-center px-3 py-2 sm:py-1 min-h-[40px] sm:min-h-0 rounded-lg bg-brand-primary text-xs sm:text-[11px] font-semibold text-white hover:bg-brand-dark transition"
+                                                                    >
+                                                                        Buka Kelas &rarr;
+                                                                    </Link>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 );
@@ -671,31 +646,126 @@ export default function TeacherDashboardView({
                 )}
             </div>
 
-            {/* 2C. Card Trial Class & Tugas Lembar Observasi Guru (Hanya yang belum selesai observasi) */}
-            <div className="rounded-2xl border border-indigo-200/80 bg-white shadow-2xs overflow-hidden">
-                <div className="px-5 py-4 bg-gradient-to-r from-indigo-50/80 via-white to-sky-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <span className="text-2xl p-2 rounded-xl bg-indigo-100 text-indigo-700">📋</span>
+            {/* 3. App Launcher Cards (Mobile-First 2-Column Grid) */}
+            <div>
+                <div className="flex items-center justify-between mb-3 px-1">
+                    <h3 className="text-sm font-bold text-ink-main">
+                        Aplikasi &amp; Layanan Pendidik
+                    </h3>
+                    <span className="text-xs text-ink-muted hidden sm:inline">Pilih fitur yang ingin dibuka</span>
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    {appCards.map((card, idx) => (
+                        <Link
+                            key={idx}
+                            href={card.href}
+                            className="group flex flex-col justify-between p-3.5 sm:p-5 rounded-2xl bg-white border border-line-subtle shadow-2xs hover:shadow-md hover:border-brand-sky hover:-translate-y-0.5 transition-all duration-200 min-h-[120px] sm:min-h-0"
+                        >
+                            <div>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5 sm:mb-3">
+                                    <span className="w-fit p-2 sm:p-2.5 rounded-xl bg-slate-50 text-slate-600 group-hover:bg-brand-light group-hover:text-brand-primary transition">
+                                        {card.icon}
+                                    </span>
+                                    <span className={`w-fit px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold truncate max-w-full ${card.badgeColor}`}>
+                                        {card.badge}
+                                    </span>
+                                </div>
+                                <h4 className="text-xs sm:text-base font-bold text-ink-main group-hover:text-brand-primary transition leading-snug">
+                                    {card.title}
+                                </h4>
+                                <p className="hidden sm:line-clamp-2 mt-1 text-xs text-ink-muted leading-relaxed">
+                                    {card.description}
+                                </p>
+                            </div>
+
+                            <div className="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-line-subtle flex items-center justify-between text-[11px] sm:text-xs font-semibold text-brand-primary group-hover:text-brand-dark">
+                                <span className="truncate">{card.buttonText}</span>
+                                <span className="transform group-hover:translate-x-1 transition duration-200 shrink-0">&rarr;</span>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+
+            {/* 4. Fase Persiapan (Hanya untuk Wali Kelas) */}
+            {guruData.homeroom_class && (
+                <section className="rounded-2xl border border-line-subtle bg-white p-5 shadow-2xs space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <div className="flex items-center gap-2">
                                 <h3 className="text-sm font-bold text-ink-main">
-                                    Jadwal Trial Class &amp; Tugas Lembar Observasi
+                                    Fase Persiapan (Wali Kelas {guruData.homeroom_class.name})
                                 </h3>
-                                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                                    activeTrialClasses.length > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
-                                }`}>
-                                    {activeTrialClasses.length > 0 ? `${activeTrialClasses.length} Perlu Diobservasi` : 'Semua Selesai'}
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                    Fase Persiapan
                                 </span>
                             </div>
                             <p className="text-xs text-ink-muted mt-0.5">
-                                Daftar sesi Trial Class aktif yang ditugaskan kepada Anda. Silakan isi Lembar Observasi setelah pendampingan selesai.
+                                Pemetaan pembelajaran siswa binaan pada kelas yang Anda ampu sebagai wali kelas.
                             </p>
                         </div>
                     </div>
-                </div>
 
-                <div className="p-4 sm:p-5">
-                    {activeTrialClasses.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <Link
+                            href={route('hs-curriculum.index')}
+                            className="group flex flex-col justify-between p-4 rounded-xl border border-amber-200 hover:border-amber-400 bg-amber-50/30 transition space-y-2"
+                        >
+                            <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                    <span className="p-2 rounded-lg bg-amber-100 text-amber-800">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                                        </svg>
+                                    </span>
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                        Wali Kelas {guruData.homeroom_class.name}
+                                    </span>
+                                </div>
+                                <h4 className="text-sm font-bold text-ink-main group-hover:text-brand-primary transition">
+                                    HS Curriculum &amp; Action
+                                </h4>
+                                <p className="text-xs text-ink-muted leading-relaxed">
+                                    Atur pemetaan kurikulum, kategori mapel, mata pelajaran, hingga topik materi per siswa binaan.
+                                </p>
+                            </div>
+                            <div className="pt-2 border-t border-amber-200/60 flex items-center justify-between text-xs font-semibold text-amber-800 group-hover:text-brand-primary">
+                                <span>Buka Pengaturan HS Curriculum</span>
+                                <span className="transform group-hover:translate-x-1 transition duration-200">&rarr;</span>
+                            </div>
+                        </Link>
+                    </div>
+                </section>
+            )}
+
+            {/* 5A. Card Trial Class & Tugas Lembar Observasi Guru (Hanya tampil jika ada tugas aktif) */}
+            {activeTrialClasses.length > 0 && (
+                <div className="rounded-2xl border border-brand-sky bg-white shadow-2xs overflow-hidden">
+                    <div className="px-5 py-4 bg-gradient-to-r from-brand-light/70 via-white to-sky-50/70 border-b border-line-subtle flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <span className="p-2.5 rounded-xl bg-brand-light text-brand-primary">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                </svg>
+                            </span>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h3 className="text-sm font-bold text-ink-main">
+                                        Jadwal Trial Class &amp; Tugas Lembar Observasi
+                                    </h3>
+                                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                        {activeTrialClasses.length} Perlu Diobservasi
+                                    </span>
+                                </div>
+                                <p className="text-xs text-ink-muted mt-0.5">
+                                    Daftar sesi Trial Class aktif yang ditugaskan kepada Anda. Silakan isi Lembar Observasi setelah pendampingan selesai.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-4 sm:p-5">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             {activeTrialClasses.map((tc) => {
                                 const hasDraft = Boolean(tc.observation_sheet_data);
@@ -714,42 +784,42 @@ export default function TeacherDashboardView({
                                 return (
                                     <div
                                         key={tc.id}
-                                        className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/30 hover:border-indigo-300 transition space-y-3"
+                                        className="p-4 rounded-xl border border-line-subtle bg-slate-50/50 hover:border-brand-sky transition space-y-3"
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div>
-                                                <span className="text-[10px] font-mono font-semibold text-slate-400">
+                                                <span className="text-[10px] font-mono font-semibold text-ink-muted">
                                                     {tc.registration_number} &bull; {tc.target_grade_level?.name || '-'}
                                                 </span>
-                                                <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                                                <h4 className="text-sm font-bold text-ink-main leading-snug">
                                                     {tc.student_name}
                                                 </h4>
-                                                <p className="text-[11px] text-slate-500">
+                                                <p className="text-[11px] text-ink-muted">
                                                     Ortu: {tc.parent_name}
                                                 </p>
                                             </div>
 
                                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                                                hasDraft ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'
+                                                hasDraft ? 'bg-brand-light text-brand-primary' : 'bg-amber-100 text-amber-800'
                                             }`}>
-                                                {hasDraft ? '📝 Draf Tersimpan' : '⏳ Menunggu Observasi'}
+                                                {hasDraft ? 'Draf Tersimpan' : 'Menunggu Observasi'}
                                             </span>
                                         </div>
 
-                                        <div className="text-xs text-slate-600 space-y-1 bg-white/80 p-2.5 rounded-lg border border-slate-100">
+                                        <div className="text-xs text-slate-600 space-y-1 bg-white p-2.5 rounded-lg border border-line-subtle">
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="font-semibold text-indigo-700">
-                                                    📅 {formattedDate}
+                                                <span className="font-semibold text-brand-primary">
+                                                    {formattedDate}
                                                 </span>
                                                 {timeLabel && (
                                                     <span className="font-mono text-[11px] text-slate-700 font-semibold">
-                                                        ⏰ {timeLabel}
+                                                        {timeLabel}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="text-[11px] text-slate-500 flex items-center justify-between">
+                                            <div className="text-[11px] text-ink-muted flex items-center justify-between">
                                                 <span>
-                                                    {tc.session_type === 'online' ? '💻 Online / Daring' : `🏫 ${tc.room?.name || 'Tatap Muka'}`}
+                                                    {tc.session_type === 'online' ? 'Online / Daring' : (tc.room?.name || 'Tatap Muka')}
                                                 </span>
                                                 {tc.location_notes && <span className="truncate max-w-[160px]">{tc.location_notes}</span>}
                                             </div>
@@ -758,70 +828,70 @@ export default function TeacherDashboardView({
                                         <div className="flex items-center gap-2 pt-1">
                                             <Link
                                                 href={route('trial-classes.show', tc.id)}
-                                                className="flex-1 py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center transition shadow-2xs"
+                                                className="flex-1 py-2 px-3 rounded-lg bg-brand-primary hover:bg-brand-dark text-white text-xs font-bold text-center transition shadow-2xs"
                                             >
-                                                {hasDraft ? '✏️ Lanjutkan Lembar Observasi' : '📋 Isi Lembar Observasi'}
+                                                {hasDraft ? 'Lanjutkan Lembar Observasi' : 'Isi Lembar Observasi'}
                                             </Link>
                                         </div>
                                     </div>
                                 );
                             })}
                         </div>
-                    ) : (
-                        <div className="py-6 text-center text-xs text-ink-muted">
-                            Tidak ada jadwal Trial Class yang sedang menunggu observasi saat ini.
-                        </div>
-                    )}
+                    </div>
                 </div>
-            </div>
+            )}
 
-            {/* 2C. Section History Trial Class Guru (Sudah Selesai Observasi) */}
-            <div className="rounded-2xl border border-line-subtle bg-white shadow-2xs overflow-hidden">
-                <button
-                    type="button"
-                    onClick={() => setTrialHistoryOpen(!trialHistoryOpen)}
-                    className="w-full flex items-center justify-between p-4 sm:p-5 text-left hover:bg-slate-50/70 transition"
-                >
-                    <div className="flex items-center gap-3">
-                        <span className="text-xl">🗂️</span>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h4 className="text-sm font-bold text-ink-main">
-                                    History Trial Class Guru
-                                </h4>
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
-                                    {historyTrialClasses.length} Selesai
-                                </span>
+            {/* 5B. Section History Trial Class Guru (Hanya tampil jika ada riwayat) */}
+            {historyTrialClasses.length > 0 && (
+                <div className="rounded-2xl border border-line-subtle bg-white shadow-2xs overflow-hidden">
+                    <button
+                        type="button"
+                        onClick={() => setTrialHistoryOpen(!trialHistoryOpen)}
+                        className="w-full flex items-center justify-between p-4 sm:p-5 text-left hover:bg-slate-50/70 transition"
+                    >
+                        <div className="flex items-center gap-3">
+                            <span className="p-2.5 rounded-xl bg-slate-100 text-slate-600">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                                </svg>
+                            </span>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h4 className="text-sm font-bold text-ink-main">
+                                        History Trial Class Guru
+                                    </h4>
+                                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                                        {historyTrialClasses.length} Selesai
+                                    </span>
+                                </div>
+                                <p className="text-xs text-ink-muted">
+                                    Riwayat sesi Trial Class yang lembar observasinya telah selesai Anda isi.
+                                </p>
                             </div>
-                            <p className="text-xs text-ink-muted">
-                                Riwayat sesi Trial Class yang lembar observasinya telah selesai Anda isi.
-                            </p>
                         </div>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                        <span className="text-xs text-brand-primary font-semibold hidden sm:inline">
-                            {trialHistoryOpen ? 'Tutup Riwayat' : 'Lihat Riwayat'}
-                        </span>
-                        <svg
-                            className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${
-                                trialHistoryOpen ? 'rotate-180' : ''
-                            }`}
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </div>
-                </button>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs text-brand-primary font-semibold hidden sm:inline">
+                                {trialHistoryOpen ? 'Tutup Riwayat' : 'Lihat Riwayat'}
+                            </span>
+                            <svg
+                                className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${
+                                    trialHistoryOpen ? 'rotate-180' : ''
+                                }`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </button>
 
-                {trialHistoryOpen && (
-                    <div className="border-t border-line-subtle p-4 sm:p-5 bg-slate-50/50">
-                        {historyTrialClasses.length > 0 ? (
+                    {trialHistoryOpen && (
+                        <div className="border-t border-line-subtle p-4 sm:p-5 bg-slate-50/50">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-xs text-slate-600">
-                                    <thead className="bg-white border-b border-slate-200 text-[10px] uppercase font-bold text-slate-500">
+                                    <thead className="bg-white border-b border-line-subtle text-[10px] uppercase font-bold text-ink-muted">
                                         <tr>
                                             <th className="py-2 px-3">No. Reg</th>
                                             <th className="py-2 px-3">Calon Siswa</th>
@@ -831,15 +901,15 @@ export default function TeacherDashboardView({
                                             <th className="py-2 px-3 text-right">Aksi</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 bg-white">
+                                    <tbody className="divide-y divide-line-subtle bg-white">
                                         {historyTrialClasses.map((tc) => (
                                             <tr key={tc.id} className="hover:bg-slate-50/70">
-                                                <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">
+                                                <td className="py-2.5 px-3 font-mono text-[11px] text-ink-muted">
                                                     {tc.registration_number}
                                                 </td>
                                                 <td className="py-2.5 px-3">
-                                                    <span className="font-bold text-slate-900 block">{tc.student_name}</span>
-                                                    <span className="text-[10px] text-slate-400">Ortu: {tc.parent_name}</span>
+                                                    <span className="font-bold text-ink-main block">{tc.student_name}</span>
+                                                    <span className="text-[10px] text-ink-muted">Ortu: {tc.parent_name}</span>
                                                 </td>
                                                 <td className="py-2.5 px-3 text-slate-700">
                                                     {tc.target_grade_level?.name || '-'}
@@ -855,16 +925,16 @@ export default function TeacherDashboardView({
                                                 </td>
                                                 <td className="py-2.5 px-3">
                                                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
-                                                        ✓ Observasi Selesai
+                                                        Observasi Selesai
                                                     </span>
                                                 </td>
                                                 <td className="py-2.5 px-3 text-right">
                                                     <div className="inline-flex items-center gap-1.5">
                                                         <Link
                                                             href={route('trial-classes.show', tc.id)}
-                                                            className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition"
+                                                            className="px-2.5 py-1 rounded-lg bg-brand-light hover:bg-brand-sky/60 text-brand-primary text-[11px] font-bold transition"
                                                         >
-                                                            👁️ Lihat Observasi
+                                                            Lihat Observasi
                                                         </Link>
                                                         <a
                                                             href={route('trial-classes.print-observation', tc.id)}
@@ -872,7 +942,7 @@ export default function TeacherDashboardView({
                                                             rel="noopener noreferrer"
                                                             className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition"
                                                         >
-                                                            🖨️ Cetak
+                                                            Cetak
                                                         </a>
                                                     </div>
                                                 </td>
@@ -881,14 +951,10 @@ export default function TeacherDashboardView({
                                     </tbody>
                                 </table>
                             </div>
-                        ) : (
-                            <div className="py-4 text-center text-xs text-ink-muted">
-                                Belum ada riwayat Trial Class yang selesai diobservasi.
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Modal Atur Topik Mengajar Mingguan */}
             <Modal
@@ -896,14 +962,14 @@ export default function TeacherDashboardView({
                 onClose={() => setEditingTopicItem(null)}
                 maxWidth="lg"
             >
-                <form onSubmit={handleSaveTopic} className="p-6 space-y-4">
-                    <div className="border-b border-slate-100 pb-3">
-                        <h3 className="text-base font-bold text-slate-900">
+                <form onSubmit={handleSaveTopic} className="p-4 sm:p-6 space-y-4">
+                    <div className="border-b border-line-subtle pb-3">
+                        <h3 className="text-base font-bold text-ink-main">
                             Atur Topik Mengajar Mingguan
                         </h3>
                         {editingTopicItem && (
-                            <p className="text-xs text-slate-500 mt-0.5">
-                                {editingTopicItem.item.subject} • Kelas {editingTopicItem.item.class_name} ({editingTopicItem.item.time} WIB)
+                            <p className="text-xs text-ink-muted mt-0.5">
+                                {editingTopicItem.item.subject} &bull; Kelas {editingTopicItem.item.class_name} ({editingTopicItem.item.time} WIB)
                                 {(() => {
                                     const w = weekOptions.find((wk) => wk.week_start_date === editingTopicItem.weekStart);
                                     return w ? ` • ${w.label} (${w.range_label})` : '';
@@ -914,13 +980,13 @@ export default function TeacherDashboardView({
 
                     {availableCurriculumTopics.length > 0 && (
                         <div>
-                            <div className="flex items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                                 <InputLabel htmlFor="subject_topic_id" value="Pilih dari Materi Kurikulum (Opsional)" className="text-xs" />
                                 <button
                                     type="button"
                                     disabled={autoFilling}
                                     onClick={handleAutoFillTopics}
-                                    className="text-[11px] font-semibold text-indigo-600 hover:underline disabled:opacity-50"
+                                    className="text-[11px] font-semibold text-brand-primary hover:underline disabled:opacity-50 py-1"
                                 >
                                     {autoFilling ? 'Mengisi...' : 'Isi Otomatis 4 Minggu dari Kurikulum'}
                                 </button>
@@ -938,7 +1004,7 @@ export default function TeacherDashboardView({
                                         notes: picked?.description && !prev.notes ? picked.description : prev.notes,
                                     }));
                                 }}
-                                className="mt-1 block w-full rounded-xl border-slate-300 text-xs shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                                className="mt-1 block w-full rounded-xl border-slate-300 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                             >
                                 <option value="">-- Ketik topik manual atau pilih dari Kurikulum --</option>
                                 {availableCurriculumTopics.map((t) => (
@@ -955,7 +1021,7 @@ export default function TeacherDashboardView({
                         <TextInput
                             id="weekly_topic_title"
                             type="text"
-                            className="mt-1 block w-full text-xs"
+                            className="mt-1 block w-full text-base sm:text-xs min-h-[44px] sm:min-h-[38px]"
                             placeholder="Contoh: Persamaan Linear Dua Variabel (Pertemuan 2)"
                             value={topicForm.data.topic}
                             onChange={(e) => topicForm.setData('topic', e.target.value)}
@@ -969,7 +1035,7 @@ export default function TeacherDashboardView({
                         <textarea
                             id="weekly_topic_notes"
                             rows={2}
-                            className="mt-1 block w-full rounded-xl border-slate-300 text-xs shadow-2xs focus:border-indigo-500 focus:ring-indigo-500"
+                            className="mt-1 block w-full rounded-xl border-slate-300 text-base sm:text-xs shadow-2xs focus:border-brand-primary focus:ring-brand-primary"
                             placeholder="Catatan persiapan, alat peraga, atau halaman buku..."
                             value={topicForm.data.notes}
                             onChange={(e) => topicForm.setData('notes', e.target.value)}
@@ -977,15 +1043,18 @@ export default function TeacherDashboardView({
                         <InputError message={topicForm.errors.notes} className="mt-1" />
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                    <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-line-subtle pt-4">
                         <SecondaryButton
                             type="button"
                             onClick={() => setEditingTopicItem(null)}
-                            className="text-xs"
+                            className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 text-xs"
                         >
                             Batal
                         </SecondaryButton>
-                        <PrimaryButton disabled={topicForm.processing} className="text-xs">
+                        <PrimaryButton
+                            disabled={topicForm.processing}
+                            className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 text-xs"
+                        >
                             {topicForm.processing ? 'Menyimpan...' : 'Simpan Topik'}
                         </PrimaryButton>
                     </div>
