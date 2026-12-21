@@ -10,6 +10,7 @@ use App\Models\ScheduleWeeklyTopic;
 use App\Models\SubjectTopic;
 use App\Models\TeachingJournal;
 use App\Services\StudentAttendanceService;
+use App\Services\TeachingJournalService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -23,25 +24,8 @@ class TeachingSessionController extends Controller
      */
     public function show(Request $request, Schedule $schedule, StudentAttendanceService $attendanceService): Response
     {
-        $user = $request->user();
-        $isPrivileged = $user && (
-            $user->hasAnyRole(['Superadmin', 'Admin', 'Wakil Kurikulum', 'Kepala Jurusan'])
-            || $user->canAny(['schedules.manage', 'staff.manage', 'academic.manage'])
-        );
-
-        if (!$isPrivileged) {
-            $employeeId = $user?->employee?->id;
-            if (!$employeeId || (int) $schedule->employee_id !== (int) $employeeId) {
-                abort(403, 'Anda tidak memiliki akses untuk membuka kelas pada jadwal ini.');
-            }
-        }
-
-        $rawDate = $request->query('date');
-        try {
-            $sessionDate = $rawDate ? Carbon::createFromFormat('Y-m-d', $rawDate)->toDateString() : Carbon::today()->toDateString();
-        } catch (\Carbon\Exceptions\InvalidFormatException|\InvalidArgumentException) {
-            $sessionDate = Carbon::today()->toDateString();
-        }
+        $this->authorizeScheduleAccess($request, $schedule);
+        $sessionDate = $this->resolveSessionDate($request);
 
         $weekStart = Carbon::parse($sessionDate)->startOfWeek(Carbon::MONDAY)->toDateString();
 
@@ -74,6 +58,13 @@ class TeachingSessionController extends Controller
         $todayJournal = TeachingJournal::where('school_class_id', $schedule->school_class_id)
             ->where('subject_id', $schedule->subject_id)
             ->whereDate('journal_date', $sessionDate)
+            ->where(function ($q) use ($schedule) {
+                $q->where('teaching_schedule_id', $schedule->id)
+                    ->orWhere(function ($sub) use ($schedule) {
+                        $sub->whereNull('teaching_schedule_id')
+                            ->where('employee_id', $schedule->employee_id);
+                    });
+            })
             ->with([
                 'evaluations.student:id,name,nis',
                 'evaluations.criteriaScores.criterion:id,name,code,weight',
@@ -139,5 +130,50 @@ class TeachingSessionController extends Controller
             'assignments' => $assignments,
             'defaultDurationHours' => $defaultDurationHours,
         ]);
+    }
+
+    /**
+     * Halaman Jurnal Mengajar Lengkap (Mode Suara) khusus untuk satu jadwal mengajar ("Buka Kelas").
+     */
+    public function journal(Request $request, Schedule $schedule, TeachingJournalService $journalService): Response
+    {
+        $this->authorizeScheduleAccess($request, $schedule);
+        $sessionDate = $this->resolveSessionDate($request);
+
+        $user = $request->user();
+        $isAdmin = $user && $user->hasAnyRole(['Superadmin', 'Admin', 'Wakil Kurikulum', 'Kepala Jurusan']);
+        $studentId = $request->query('student_id') ? (int) $request->query('student_id') : null;
+
+        $pageData = $journalService->getScheduleJournalPageData($schedule, $sessionDate, $studentId, (bool) $isAdmin);
+
+        return Inertia::render('TeachingJournal/Index', $pageData);
+    }
+
+    private function authorizeScheduleAccess(Request $request, Schedule $schedule): void
+    {
+        $user = $request->user();
+        $isPrivileged = $user && (
+            $user->hasAnyRole(['Superadmin', 'Admin', 'Wakil Kurikulum', 'Kepala Jurusan'])
+            || $user->canAny(['schedules.manage', 'staff.manage', 'academic.manage'])
+        );
+
+        if (!$isPrivileged) {
+            $employeeId = $user?->employee?->id;
+            if (!$employeeId || (int) $schedule->employee_id !== (int) $employeeId) {
+                abort(403, 'Anda tidak memiliki akses untuk membuka kelas pada jadwal ini.');
+            }
+        }
+    }
+
+    private function resolveSessionDate(Request $request): string
+    {
+        $rawDate = $request->query('date');
+        try {
+            return $rawDate
+                ? Carbon::createFromFormat('Y-m-d', (string) $rawDate)->toDateString()
+                : Carbon::today()->toDateString();
+        } catch (\Carbon\Exceptions\InvalidFormatException|\InvalidArgumentException) {
+            return Carbon::today()->toDateString();
+        }
     }
 }

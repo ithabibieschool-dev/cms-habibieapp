@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AcademicYear;
 use App\Models\Employee;
 use App\Models\EvaluationCriterion;
+use App\Models\Schedule;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\StudentEvaluationScore;
@@ -49,28 +50,46 @@ class TeachingJournalService
             ?? AcademicYear::latest('id')->first();
 
         $classesQuery = SchoolClass::with('gradeLevel:id,name')->orderBy('name');
-        if (!$isAdmin && $employee) {
-            $allowedClassIds = $employee->getAuthorizedClassIds($academicYear?->id);
+        $allowedClassIds = [];
+        if (!$isAdmin) {
+            $allowedClassIds = $employee ? $employee->getAuthorizedClassIds($academicYear?->id) : [];
             $classesQuery->whereIn('id', $allowedClassIds ?: [0]);
         }
         $classes = $classesQuery->get(['id', 'academic_year_id', 'grade_level_id', 'homeroom_teacher_id', 'name']);
 
-        $selectedClassId = isset($filters['school_class_id']) && $filters['school_class_id'] !== ''
+        $requestedClassId = isset($filters['school_class_id']) && $filters['school_class_id'] !== ''
             ? (int) $filters['school_class_id']
-            : ($classes->first()?->id ?? null);
+            : null;
+
+        if (!$isAdmin && $requestedClassId !== null && !in_array($requestedClassId, $allowedClassIds, true)) {
+            abort(403, 'Anda tidak memiliki jadwal mengajar atau otorisasi pada kelas ini.');
+        }
+
+        $selectedClassId = $requestedClassId ?? ($classes->first()?->id ?? null);
 
         $subjectsQuery = Subject::where('is_active', true)->orderBy('name');
         if (!$isAdmin && $employee && $selectedClassId) {
             $allowedSubjectIds = $employee->getAuthorizedSubjectIds($selectedClassId, $academicYear?->id);
-            if (!empty($allowedSubjectIds)) {
-                $subjectsQuery->whereIn('id', $allowedSubjectIds);
-            }
+            $subjectsQuery->whereIn('id', $allowedSubjectIds ?: [0]);
         }
         $subjects = $subjectsQuery->get(['id', 'code', 'name']);
 
         $selectedSubjectId = isset($filters['subject_id']) && $filters['subject_id'] !== ''
             ? (int) $filters['subject_id']
             : ($subjects->first()?->id ?? null);
+
+        $isLocked = !empty($filters['lock_class']) || !empty($filters['teaching_schedule_id']);
+        if ($isLocked && $selectedClassId) {
+            $classes = $classes->where('id', $selectedClassId)->values();
+            if ($selectedSubjectId && $subjects->contains('id', $selectedSubjectId)) {
+                $subjects = $subjects->where('id', $selectedSubjectId)->values();
+            }
+        }
+
+        $lockedSession = [
+            'is_locked' => $isLocked && $selectedClassId !== null,
+            'teaching_schedule_id' => !empty($filters['teaching_schedule_id']) ? (int) $filters['teaching_schedule_id'] : null,
+        ];
 
         $selectedDate = $filters['journal_date'] ?? Carbon::today()->toDateString();
 
@@ -144,10 +163,99 @@ class TeachingJournalService
             'classReportPreview' => $classReportPreview,
             'previewStudent' => $previewStudent,
             'evaluationCriteria' => $evaluationCriteria,
+            'lockedSession' => $lockedSession,
             'filters' => [
                 'school_class_id' => $selectedClassId,
                 'subject_id' => $selectedSubjectId,
                 'journal_date' => $selectedDate,
+                'student_id' => $previewStudent?->id,
+            ],
+        ];
+    }
+
+    /**
+     * Mengambil data halaman Jurnal Mengajar khusus untuk 1 sesi jadwal mengajar ("Buka Kelas").
+     */
+    public function getScheduleJournalPageData(Schedule $schedule, string $sessionDate, ?int $studentId = null, bool $isAdmin = false): array
+    {
+        $schedule->load(['schoolClass.gradeLevel:id,name', 'subject:id,code,name', 'employee:id,name']);
+
+        $classes = $schedule->schoolClass ? collect([$schedule->schoolClass]) : collect();
+        $subjects = $schedule->subject ? collect([$schedule->subject]) : collect();
+
+        $participantIds = app(AcademicPlacementService::class)->getParticipantStudentIdsForClassSubject(
+            (int) $schedule->school_class_id,
+            (int) $schedule->subject_id,
+            $schedule->academic_year_id
+        );
+
+        $students = Student::whereIn('id', $participantIds ?: [0])
+            ->where('status', 'aktif')
+            ->orderBy('name')
+            ->get(['id', 'nis', 'nisn', 'name', 'gender']);
+
+        $recentJournals = TeachingJournal::with([
+            'schoolClass:id,name',
+            'subject:id,code,name',
+            'employee:id,name',
+            'evaluations.student:id,name,nis',
+            'evaluations.criteriaScores.criterion:id,name,code,weight',
+        ])
+            ->where('school_class_id', $schedule->school_class_id)
+            ->where('subject_id', $schedule->subject_id)
+            ->where(function ($q) use ($schedule) {
+                $q->where('teaching_schedule_id', $schedule->id)
+                    ->orWhere('employee_id', $schedule->employee_id);
+            })
+            ->latest('journal_date')
+            ->latest('id')
+            ->limit(25)
+            ->get()
+            ->map(function (TeachingJournal $j) {
+                return array_merge($j->toArray(), [
+                    'documentation_photo_url' => $j->documentation_photo
+                        ? Storage::disk('public')->url($j->documentation_photo)
+                        : null,
+                ]);
+            });
+
+        $criteriaQuery = EvaluationCriterion::orderBy('order')->orderBy('id');
+        if (!$isAdmin) {
+            $criteriaQuery->where('is_active', true);
+        }
+        $evaluationCriteria = $criteriaQuery->get();
+
+        $previewStudent = $studentId
+            ? ($students->firstWhere('id', $studentId) ?? $students->first())
+            : $students->first();
+        $classReportPreview = $previewStudent
+            ? $this->getStudentProgressHierarchy($previewStudent->id)
+            : ['daily_feed' => [], 'weekly_compilation' => [], 'monthly_summary' => []];
+
+        $scheduleLabel = trim(
+            ucfirst((string) $schedule->day_of_week)
+            . ' ' . substr((string) $schedule->start_time, 0, 5)
+            . '-' . substr((string) $schedule->end_time, 0, 5)
+        );
+
+        return [
+            'classes' => $classes,
+            'subjects' => $subjects,
+            'students' => $students,
+            'recentJournals' => $recentJournals,
+            'classReportPreview' => $classReportPreview,
+            'previewStudent' => $previewStudent,
+            'evaluationCriteria' => $evaluationCriteria,
+            'lockedSession' => [
+                'is_locked' => true,
+                'teaching_schedule_id' => $schedule->id,
+                'schedule_label' => $scheduleLabel,
+                'teacher_name' => $schedule->employee?->name,
+            ],
+            'filters' => [
+                'school_class_id' => (int) $schedule->school_class_id,
+                'subject_id' => (int) $schedule->subject_id,
+                'journal_date' => $sessionDate,
                 'student_id' => $previewStudent?->id,
             ],
         ];

@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { PageProps } from '@/types';
 import { canAny, hasRole } from '@/Utils/authorization';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import React, { FormEvent, useEffect, useRef, useState } from 'react';
 import EvaluationCriteriaTab from './Partials/EvaluationCriteriaTab';
@@ -55,6 +55,12 @@ export interface Props {
     };
     previewStudent: StudentItem | null;
     evaluationCriteria: EvaluationCriterionItem[];
+    lockedSession?: {
+        is_locked: boolean;
+        teaching_schedule_id: number | null;
+        schedule_label?: string;
+        teacher_name?: string | null;
+    };
     filters: {
         school_class_id: number | null;
         subject_id: number | null;
@@ -71,8 +77,10 @@ export default function TeachingJournalIndex({
     classReportPreview,
     previewStudent,
     evaluationCriteria = [],
+    lockedSession,
     filters,
 }: Props) {
+    const isClassLocked = Boolean(lockedSession?.is_locked);
     const { auth, activeTemplate } = usePage<PageProps>().props;
     const isFm27 = activeTemplate?.slug === 'fm27' || activeTemplate?.layout_shell === 'dual-topbar-widescreen';
     const user = auth?.user;
@@ -99,6 +107,12 @@ export default function TeachingJournalIndex({
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
     const recognitionRef = useRef<any>(null);
+
+    useEffect(() => {
+        setClassId(filters.school_class_id || classes[0]?.id || 0);
+        setSubjectId(filters.subject_id || subjects[0]?.id || 0);
+        setJournalDate(filters.journal_date);
+    }, [filters.school_class_id, filters.subject_id, filters.journal_date]);
 
     useEffect(() => {
         return () => {
@@ -199,6 +213,17 @@ export default function TeachingJournalIndex({
         setClassId(newClassId);
         setSubjectId(newSubjectId);
         setJournalDate(newDate);
+        if (isClassLocked && lockedSession?.teaching_schedule_id) {
+            router.get(
+                route('teaching-sessions.journal', lockedSession.teaching_schedule_id),
+                {
+                    date: newDate,
+                    student_id: filters.student_id,
+                },
+                { preserveState: true, preserveScroll: true }
+            );
+            return;
+        }
         router.get(
             route('teaching-journals.index'),
             {
@@ -213,6 +238,17 @@ export default function TeachingJournalIndex({
 
     // Pilih siswa di Tab Hierarki
     const handleSelectHierarchyStudent = (studentId: number) => {
+        if (isClassLocked && lockedSession?.teaching_schedule_id) {
+            router.get(
+                route('teaching-sessions.journal', lockedSession.teaching_schedule_id),
+                {
+                    date: journalDate,
+                    student_id: studentId,
+                },
+                { preserveState: true, preserveScroll: true }
+            );
+            return;
+        }
         router.get(
             route('teaching-journals.index'),
             {
@@ -484,6 +520,9 @@ export default function TeachingJournalIndex({
         const formData = new FormData();
         formData.append('school_class_id', String(classId));
         formData.append('subject_id', String(subjectId));
+        if (lockedSession?.teaching_schedule_id) {
+            formData.append('teaching_schedule_id', String(lockedSession.teaching_schedule_id));
+        }
         formData.append('journal_date', journalDate);
         formData.append('duration_hours', String(durationHours));
         formData.append('topic', topic);
@@ -584,6 +623,26 @@ export default function TeachingJournalIndex({
             <Head title="Jurnal Mengajar & Evaluasi Siswa" />
 
             <div className={isFm27 ? 'flex-1 flex flex-col gap-2 min-h-0 h-full select-none' : 'py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6'}>
+                {isClassLocked && (
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 font-semibold text-indigo-900">
+                            <span>🔒</span>
+                            <span>
+                                Jurnal Khusus Sesi Jadwal: {classes[0]?.name || '-'} — {subjects[0]?.name || '-'}
+                                {lockedSession?.schedule_label ? ` (${lockedSession.schedule_label})` : ''}
+                            </span>
+                        </div>
+                        {lockedSession?.teaching_schedule_id && (
+                            <Link
+                                href={route('teaching-sessions.show', { schedule: lockedSession.teaching_schedule_id, date: journalDate })}
+                                className="font-bold text-indigo-700 hover:text-indigo-900 underline"
+                            >
+                                ← Kembali ke Ruang Mengajar
+                            </Link>
+                        )}
+                    </div>
+                )}
+
                 {/* Filter Bar: Kelas, Mata Pelajaran, Tanggal */}
                 <div className={isFm27
                     ? 'fm-panel p-2 shrink-0 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end'
@@ -597,11 +656,14 @@ export default function TeachingJournalIndex({
                         </div>
                     )}
                     <div>
-                        <label className={`block font-semibold text-slate-700 ${isFm27 ? 'text-[10px] uppercase mb-0.5' : 'text-xs mb-1'}`}>Kelas / Rombel</label>
+                        <label className={`block font-semibold text-slate-700 ${isFm27 ? 'text-[10px] uppercase mb-0.5' : 'text-xs mb-1'}`}>
+                            Kelas / Rombel {isClassLocked && <span className="text-indigo-600">(Terkunci)</span>}
+                        </label>
                         <select
                             value={classId}
+                            disabled={isClassLocked}
                             onChange={(e) => handleFilterChange(Number(e.target.value), subjectId, journalDate)}
-                            className={`w-full border-slate-300 text-xs focus:ring-indigo-500 ${isFm27 ? 'rounded-sm py-1 px-2 text-[11px] bg-white' : 'rounded-xl py-2 px-3'}`}
+                            className={`w-full border-slate-300 text-xs focus:ring-indigo-500 ${isClassLocked ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''} ${isFm27 ? 'rounded-sm py-1 px-2 text-[11px] bg-white' : 'rounded-xl py-2 px-3'}`}
                         >
                             {classes.map((c) => (
                                 <option key={c.id} value={c.id}>
@@ -611,11 +673,14 @@ export default function TeachingJournalIndex({
                         </select>
                     </div>
                     <div>
-                        <label className={`block font-semibold text-slate-700 ${isFm27 ? 'text-[10px] uppercase mb-0.5' : 'text-xs mb-1'}`}>Mata Pelajaran / Modul</label>
+                        <label className={`block font-semibold text-slate-700 ${isFm27 ? 'text-[10px] uppercase mb-0.5' : 'text-xs mb-1'}`}>
+                            Mata Pelajaran / Modul {isClassLocked && <span className="text-indigo-600">(Terkunci)</span>}
+                        </label>
                         <select
                             value={subjectId}
+                            disabled={isClassLocked}
                             onChange={(e) => handleFilterChange(classId, Number(e.target.value), journalDate)}
-                            className={`w-full border-slate-300 text-xs focus:ring-indigo-500 ${isFm27 ? 'rounded-sm py-1 px-2 text-[11px] bg-white' : 'rounded-xl py-2 px-3'}`}
+                            className={`w-full border-slate-300 text-xs focus:ring-indigo-500 ${isClassLocked ? 'bg-slate-100 text-slate-600 cursor-not-allowed' : ''} ${isFm27 ? 'rounded-sm py-1 px-2 text-[11px] bg-white' : 'rounded-xl py-2 px-3'}`}
                         >
                             {subjects.map((s) => (
                                 <option key={s.id} value={s.id}>

@@ -218,6 +218,7 @@ Route::middleware('auth')->group(function () {
     // Rencana Topik Mengajar Mingguan & Ruang Mengajar ("Buka Kelas") Guru
     Route::middleware('permission:schedules.view|schedules.manage|attendance.manage|grades.manage|staff.manage')->group(function () {
         Route::get('/teaching-sessions/{schedule}', [\App\Http\Controllers\TeachingSessionController::class, 'show'])->name('teaching-sessions.show');
+        Route::get('/teaching-sessions/{schedule}/journal', [\App\Http\Controllers\TeachingSessionController::class, 'journal'])->name('teaching-sessions.journal');
         Route::post('/schedule-weekly-topics', [\App\Http\Controllers\ScheduleWeeklyTopicController::class, 'upsert'])->name('schedule-weekly-topics.upsert');
         Route::post('/schedule-weekly-topics/auto-fill', [\App\Http\Controllers\ScheduleWeeklyTopicController::class, 'autoFill'])->name('schedule-weekly-topics.auto-fill');
         Route::delete('/schedule-weekly-topics/{weeklyTopic}', [\App\Http\Controllers\ScheduleWeeklyTopicController::class, 'destroy'])->name('schedule-weekly-topics.destroy');

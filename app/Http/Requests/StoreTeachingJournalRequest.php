@@ -19,6 +19,7 @@ class StoreTeachingJournalRequest extends FormRequest
         return [
             'school_class_id' => ['required', 'integer', 'exists:school_classes,id'],
             'subject_id' => ['required', 'integer', 'exists:subjects,id'],
+            'teaching_schedule_id' => ['nullable', 'integer', 'exists:teaching_schedules,id'],
             'journal_date' => ['required', 'date'],
             'start_time' => ['nullable', 'string', 'max:10'],
             'end_time' => ['nullable', 'string', 'max:10'],

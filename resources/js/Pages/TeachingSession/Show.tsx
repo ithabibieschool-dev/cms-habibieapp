@@ -714,7 +714,10 @@ export default function TeachingSessionShow({
                                     </p>
                                 </div>
                                 <Link
-                                    href={route('teaching-journals.index')}
+                                    href={route('teaching-sessions.journal', {
+                                        schedule: schedule.id,
+                                        date: sessionDate,
+                                    })}
                                     className="text-xs font-semibold text-indigo-600 hover:underline"
                                 >
                                     Buka Halaman Jurnal Lengkap (Mode Suara) &rarr;

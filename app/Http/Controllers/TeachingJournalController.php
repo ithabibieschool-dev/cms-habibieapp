@@ -6,6 +6,7 @@ use App\Http\Requests\CleanTeachingJournalVoiceRequest;
 use App\Http\Requests\ParseTeachingJournalNarrativeRequest;
 use App\Http\Requests\StoreTeachingJournalRequest;
 use App\Models\Employee;
+use App\Models\Schedule;
 use App\Models\SchoolClass;
 use App\Models\TeachingJournal;
 use App\Services\TeachingJournalService;
@@ -31,7 +32,14 @@ class TeachingJournalController extends Controller
         $isAdmin = $user && $user->hasAnyRole(['Superadmin', 'Admin', 'Wakil Kurikulum', 'Kepala Jurusan']);
         $employee = $user?->employee;
 
-        $filters = $request->only(['school_class_id', 'subject_id', 'journal_date', 'student_id']);
+        $filters = $request->only([
+            'school_class_id',
+            'subject_id',
+            'journal_date',
+            'student_id',
+            'teaching_schedule_id',
+            'lock_class',
+        ]);
         $pageData = $this->journalService->getPageData($employee, (bool) $isAdmin, $filters);
 
         return Inertia::render('TeachingJournal/Index', $pageData);
@@ -54,6 +62,19 @@ class TeachingJournalController extends Controller
                 !$employee->canTeachSubjectInClass((int) $validated['school_class_id'], (int) $validated['subject_id'])
             ) {
                 abort(403, 'Anda tidak memiliki jadwal mengajar atau otorisasi pada kelas dan mata pelajaran ini.');
+            }
+        }
+
+        if (!empty($validated['teaching_schedule_id'])) {
+            $schedule = Schedule::findOrFail((int) $validated['teaching_schedule_id']);
+            if (!$isAdmin && (!$employee || (int) $schedule->employee_id !== (int) $employee->id)) {
+                abort(403, 'Anda tidak berwenang mengisi jurnal pada jadwal guru lain.');
+            }
+            if (
+                (int) $schedule->school_class_id !== (int) $validated['school_class_id']
+                || (int) $schedule->subject_id !== (int) $validated['subject_id']
+            ) {
+                abort(403, 'Kelas dan mata pelajaran tidak sesuai dengan jadwal mengajar yang dipilih.');
             }
         }
 
