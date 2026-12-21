@@ -104,7 +104,7 @@ export default function TeachingJournalIndex({
     const [recordingTarget, setRecordingTarget] = useState<'class' | number | string | null>(null);
     const [isParsingClass, setIsParsingClass] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [statusMessage, setStatusMessage] = useState<string | null>(null);
+    const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     const recognitionRef = useRef<any>(null);
 
@@ -327,7 +327,7 @@ export default function TeachingJournalIndex({
     };
 
     // Speech-to-Text
-    const toggleVoiceRecording = (target: 'class' | number | string) => {
+    const toggleVoiceRecording = async (target: 'class' | number | string) => {
         if (recordingTarget === target) {
             recognitionRef.current?.stop();
             setRecordingTarget(null);
@@ -338,17 +338,34 @@ export default function TeachingJournalIndex({
             (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
         if (!SpeechRecognition) {
-            setStatusMessage(
-                'Perangkat atau browser Anda belum mendukung Web Speech API (gunakan Google Chrome / Microsoft Edge).'
-            );
+            setStatusMessage({
+                type: 'error',
+                text: 'Browser HP Anda belum mendukung Web Speech API. Anda tetap bisa mengetik atau memakai tombol mikrofon pada keyboard HP (Gboard / Keyboard iOS) langsung di kolom teks.',
+            });
             return;
         }
 
         if (typeof window !== 'undefined' && !window.isSecureContext) {
-            setStatusMessage(
-                'Dikte suara membutuhkan koneksi aman (HTTPS) atau localhost. Saat ini halaman dibuka melalui HTTP non-localhost sehingga akses mikrofon diblokir browser.'
-            );
+            setStatusMessage({
+                type: 'error',
+                text: 'Akses mikrofon browser diblokir karena halaman dibuka lewat HTTP (bukan HTTPS). Di HP, izin mikrofon tidak bisa diaktifkan pada alamat HTTP/IP lokal — buka melalui domain HTTPS (habibieschool.sch.id) atau gunakan tombol mic di keyboard HP.',
+            });
             return;
+        }
+
+        if (navigator.mediaDevices?.getUserMedia) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                stream.getTracks().forEach((track) => track.stop());
+            } catch (permErr: any) {
+                const errName = permErr?.name || '';
+                const deniedMsg =
+                    errName === 'NotAllowedError' || errName === 'PermissionDeniedError'
+                        ? 'Izin mikrofon ditolak oleh browser/HP. Buka Pengaturan HP → Aplikasi Browser (Chrome/Safari) → Izin → aktifkan Mikrofon, lalu muat ulang halaman. Alternatif instan: ketuk kolom teks lalu gunakan ikon mikrofon di keyboard HP Anda.'
+                        : `Gagal mengakses mikrofon perangkat (${errName || 'error'}). Anda tetap bisa menggunakan ikon mikrofon di keyboard HP.`;
+                setStatusMessage({ type: 'error', text: deniedMsg });
+                return;
+            }
         }
 
         try {
@@ -357,9 +374,10 @@ export default function TeachingJournalIndex({
             // ignore
         }
 
+        const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
         const recognition = new SpeechRecognition();
         recognition.lang = 'id-ID';
-        recognition.continuous = true;
+        recognition.continuous = !isMobileDevice;
         recognition.interimResults = false;
 
         recognition.onresult = (event: any) => {
@@ -431,16 +449,17 @@ export default function TeachingJournalIndex({
             if (recognitionRef.current !== recognition) return;
             const errCode = event?.error || 'unknown';
             const errorMessages: Record<string, string> = {
-                'not-allowed': 'Izin mikrofon ditolak browser. Klik ikon gembok/kamera di address bar lalu izinkan akses mikrofon.',
-                'service-not-allowed': 'Layanan pengenalan suara diblokir oleh browser/perangkat.',
+                'not-allowed': 'Izin mikrofon ditolak. Pastikan halaman dibuka lewat HTTPS dan aktifkan izin Mikrofon di Pengaturan Aplikasi Browser pada HP Anda (atau gunakan tombol mic di keyboard HP).',
+                'service-not-allowed': 'Layanan pengenalan suara diblokir oleh browser/perangkat. Gunakan tombol mikrofon pada keyboard HP (Gboard / iOS) sebagai alternatif.',
                 'audio-capture': 'Mikrofon tidak ditemukan atau sedang dipakai aplikasi lain.',
                 'no-speech': 'Tidak ada suara yang terdeteksi. Silakan coba bicara lebih dekat ke mikrofon.',
                 network: 'Gagal terhubung ke layanan pengenalan suara (periksa koneksi internet atau gunakan Chrome/Edge).',
             };
             if (errCode !== 'aborted') {
-                setStatusMessage(
-                    errorMessages[errCode] || `Gagal menjalankan dikte suara (${errCode}).`
-                );
+                setStatusMessage({
+                    type: 'error',
+                    text: errorMessages[errCode] || `Gagal menjalankan dikte suara (${errCode}).`,
+                });
             }
             setRecordingTarget(null);
         };
@@ -459,9 +478,10 @@ export default function TeachingJournalIndex({
             if (recognitionRef.current === recognition) {
                 setRecordingTarget(null);
             }
-            setStatusMessage(
-                `Tidak dapat memulai dikte suara: ${err?.message || 'pastikan izin mikrofon aktif.'}`
-            );
+            setStatusMessage({
+                type: 'error',
+                text: `Tidak dapat memulai dikte suara: ${err?.message || 'pastikan izin mikrofon aktif.'}`,
+            });
         }
     };
 
@@ -499,13 +519,15 @@ export default function TeachingJournalIndex({
                 return updated;
             });
 
-            setStatusMessage(
-                `Berhasil memetakan narasi kelas secara otomatis ke ${mapped.length} siswa dan merapikannya menjadi bahasa evaluasi formal.`
-            );
+            setStatusMessage({
+                type: 'success',
+                text: `Berhasil memetakan narasi kelas secara otomatis ke ${mapped.length} siswa dan merapikannya menjadi bahasa evaluasi formal.`,
+            });
         } catch (err: any) {
-            setStatusMessage(
-                err?.response?.data?.message || 'Gagal memetakan narasi kelas secara otomatis. Silakan coba lagi.'
-            );
+            setStatusMessage({
+                type: 'error',
+                text: err?.response?.data?.message || 'Gagal memetakan narasi kelas secara otomatis. Silakan coba lagi.',
+            });
         } finally {
             setIsParsingClass(false);
         }
@@ -561,9 +583,10 @@ export default function TeachingJournalIndex({
             onFinish: () => setIsSubmitting(false),
             onError: (errors) => {
                 const firstErr = Object.values(errors)[0];
-                setStatusMessage(
-                    firstErr ? String(firstErr) : 'Gagal menyimpan jurnal mengajar. Periksa kembali isian form Anda.'
-                );
+                setStatusMessage({
+                    type: 'error',
+                    text: firstErr ? String(firstErr) : 'Gagal menyimpan jurnal mengajar. Periksa kembali isian form Anda.',
+                });
             },
             onSuccess: () => {
                 setTopic('');
@@ -572,7 +595,10 @@ export default function TeachingJournalIndex({
                 setPhotoFile(null);
                 setClassNarrativeRaw('');
                 setEvaluations(buildDefaultEvaluations());
-                setStatusMessage('Jurnal KBM & Evaluasi Siswa berhasil disimpan dan disinkronkan ke Portal Orang Tua.');
+                setStatusMessage({
+                    type: 'success',
+                    text: 'Jurnal KBM & Evaluasi Siswa berhasil disimpan dan disinkronkan ke Portal Orang Tua.',
+                });
             },
         });
     };
@@ -586,7 +612,7 @@ export default function TeachingJournalIndex({
         router.delete(route('teaching-journals.destroy', journal.id), {
             preserveScroll: true,
             onSuccess: () => {
-                setStatusMessage('Jurnal mengajar berhasil dihapus.');
+                setStatusMessage({ type: 'success', text: 'Jurnal mengajar berhasil dihapus.' });
             },
         });
     };
@@ -766,14 +792,26 @@ export default function TeachingJournalIndex({
 
                 {statusMessage && (
                     <div className={isFm27
-                        ? 'fm-panel px-3 py-1.5 bg-emerald-100 border-emerald-400 text-emerald-800 text-xs font-bold flex items-center justify-between shrink-0'
-                        : 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between'
+                        ? `fm-panel px-3 py-1.5 text-xs font-bold flex items-center justify-between shrink-0 ${
+                              statusMessage.type === 'error'
+                                  ? 'bg-rose-100 border-rose-400 text-rose-800'
+                                  : 'bg-emerald-100 border-emerald-400 text-emerald-800'
+                          }`
+                        : `p-3.5 rounded-xl border text-xs font-medium flex items-center justify-between ${
+                              statusMessage.type === 'error'
+                                  ? 'bg-rose-50 border-rose-200 text-rose-800'
+                                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                          }`
                     }>
-                        <span>{statusMessage}</span>
+                        <span>{statusMessage.text}</span>
                         <button
                             type="button"
                             onClick={() => setStatusMessage(null)}
-                            className="text-emerald-600 hover:text-emerald-800 font-bold ml-2 cursor-pointer"
+                            className={`font-bold ml-2 cursor-pointer ${
+                                statusMessage.type === 'error'
+                                    ? 'text-rose-600 hover:text-rose-800'
+                                    : 'text-emerald-600 hover:text-emerald-800'
+                            }`}
                         >
                             &times;
                         </button>
@@ -839,7 +877,7 @@ export default function TeachingJournalIndex({
                     <EvaluationCriteriaTab
                         evaluationCriteria={evaluationCriteria}
                         canManageCriteria={Boolean(canManageCriteria)}
-                        onSuccess={(msg) => setStatusMessage(msg)}
+                        onSuccess={(msg) => setStatusMessage({ type: 'success', text: msg })}
                     />
                 )}
                 </div>
